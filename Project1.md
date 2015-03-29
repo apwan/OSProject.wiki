@@ -7,5 +7,12 @@
 6. Solve Boating problem
 
 ## Solution
-
+1. Implement KThread.join()
+wait until the currentThread stop
+while(currentThread.status != statusFinished)
+yield();
+switch to next thread
+????
+destroy the TCB
+toBeDestoryed = this 
 ## Test Case
