@@ -1,6 +1,11 @@
+<h1 align="center">Operating System
+<br/><br/>
+Design Doc for Project 1</h1>
+<p align="center">Instructed by <i>Xu Wei</i></p>
+<p align="center">Chen Xiaoqi, Ko Lok Sun, Wu Yijie, Zhang Hanrui<p>
+<p align="center">Due on Mar. 31, 2015</p>
 
-
-# Solution
+# [Solution](https://github.com/apwan06/OSProject/wiki/Project1)
 
 ## TASK I: KThread.join()
 ```
@@ -52,7 +57,7 @@ Implement priority scheduling in Nachos.
 ```
 PriorityQueue:
   IDEA:
-    Using insertion sort to maintain the sorted property 
+    Using insertion sort to maintain the sorted property
     (highest priority with longest waiting time at head)
   constructor:
     create a linked list to store threads
@@ -79,3 +84,4 @@ ThreadState:
 ***
 
 # References
+1. [Example design doc](http://inst.eecs.berkeley.edu/~cs162/fa12/Nachos/elevator.html)
