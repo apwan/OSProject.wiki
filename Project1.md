@@ -19,7 +19,9 @@ sleep:
     release conditional lock
     this thread sleep (removed from ready queue?)
     acquire conditional lock (sleep should only received when wake or wakeAll is called)
+    (enable machine interrupt)
 wake:
+    (disable machine interrupt, make sure the next thread get the lock)
     if queue not empty
         queue.removeFirst().ready
 wakeAll:
@@ -28,6 +30,16 @@ wakeAll:
 ```
 ## TASK III: Alarm Class
 Make the waitUntil call no busy waiting
+```
+    Create a list of pairs (thread, time)
+    waitUtil:
+        put (thread, waitTime) in the list (Do we need to sort the list?)
+    timerInerrupt:
+        check all thread in the queue
+        if waitTime > currentTime
+            thread.ready()
+        currentThread.yield()
+```
 ## TASK IV: Synchronous Send/Receive
 one-word messages.
 ```
@@ -37,6 +49,27 @@ one-word messages.
 
 ## TASK V:  PriorityScheduler Class
 Implement priority scheduling in Nachos.
+```
+PriorityQueue:
+  IDEA:
+    Using insertion sort to maintain the sorted property 
+    (highest priority with longest waiting time at head)
+  constructor:
+    create a linked list to store threads
+  nextThread:
+    pop the thread on head
+    return the popped thread
+  pickNextThread:
+    return the thread on head
+ThreadState:
+  getEffectivePriority:
+    ?
+  wait for access:
+    insert to the linked list, check from the bottom
+    (if nextItem's priority >= my priority, insert behind it, as nextItem have longer waiting time)
+  acquire:
+    ?
+```
 
 ## TASK VI: Boat Problem
 
