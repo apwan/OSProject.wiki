@@ -332,6 +332,7 @@ Child:
 ##Task VI
 1. Test the scope of information is proper.
 1. Test the case when there's only many chindren, but no adult.
+1. Test the case when there's only one children and one adult, and see if they depart simultaneously.
 
 ***
 
