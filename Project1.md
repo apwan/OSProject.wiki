@@ -201,13 +201,16 @@ PriorityQueue:
     return the thread on heap top
 ThreadState:
   getEffectivePriority:
-    scan the thread donation relation tree, and find the parent element with maximum priority, return that priority.
+    scan the thread donation relation tree, 
+		and find the parent element with maximum priority;
+	return that priority.
   wait for access:
     insert this thread to the priority queue
     if queue.priorityTransfer:
       donate the priority to the thread
   acquire:
-    (everytime a thread got a resource, say lock , samephores or conditional variable)
+    (everytime a thread got a resource, 
+		say lock , samephores or conditional variable)
     (this function will be called)
     (Tell the scheduler which thread will receive donation)
 ```
