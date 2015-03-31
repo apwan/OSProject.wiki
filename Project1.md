@@ -51,19 +51,21 @@ We made a variable class that support the following methods: sleep, wake, wakeAl
 
 ### Pseudocode
 ```
+constructor:
+  using the queue in schedular to solve priority inversion problem
 sleep:
-    add this thread to queue
-    release conditional lock
-    this thread sleep (removed from ready queue?)
-    acquire conditional lock (sleep should only received when wake or wakeAll is called)
-    (enable machine interrupt)
+  add this thread to queue 
+  release conditional lock
+  this thread sleep (removed from ready queue?)
+  acquire conditional lock (sleep should only received when wake or wakeAll is called)
+  (enable machine interrupt)
 wake:
-    (disable machine interrupt, make sure the next thread get the lock)
-    if queue not empty
-        queue.removeFirst().ready
+  (disable machine interrupt, make sure the next thread get the lock)
+  if queue not empty
+    queue.removeFirst().ready
 wakeAll:
-    while queue not empty
-        queue.removeFirst().ready
+  while queue not empty
+    queue.removeFirst().ready
 ```
 
 ### Question
@@ -88,14 +90,14 @@ Upon each timer interrupt arrives, we scan the list to remove and wake up the ex
 
 ### Psuedocode
 ```
-    Create a list of pairs (thread, time)
-    waitUtil:
-        put (thread, waitTime) in the linked list / array
-    timerInerrupt:
-        check all thread in the linked list / array
-        if waitTime > currentTime
-            thread.ready()
-        currentThread.yield()
+  Create a list of pairs (thread, time)
+  waitUtil:
+    put (thread, waitTime) in the linked list / array
+  timerInerrupt:
+    check all thread in the linked list / array
+    if waitTime > currentTime
+      thread.ready()
+    currentThread.yield()
 ```
 
 ### Question
@@ -143,7 +145,7 @@ Use the heap to find the appropriate next thread with highest priority.
 PriorityQueue:
 
   constructor:
-	initialize the heap
+    initialize the heap (Using newThreadQueue(True) to create)
   nextThread:
     pop the thread on heap top, then
     return the popped thread
@@ -154,8 +156,12 @@ ThreadState:
     scan the thread donation relation tree, and find the parent element with maximum priority, return that priority.
   wait for access:
     insert this thread to the priority queue
+    if queue.priorityTransfer:
+      donate the priority to the thread
   acquire:
-    ?
+    (everytime a thread got a resource, say lock , samephores or conditional variable)
+    (this function will be called)
+    (Tell the scheduler which thread will receive donation)
 ```
 
 ## TASK VI: Boat Problem
