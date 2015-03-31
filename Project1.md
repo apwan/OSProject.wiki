@@ -117,21 +117,19 @@ Implement priority scheduling in Nachos.
 ```
 PriorityQueue:
   IDEA:
-    Using insertion sort to maintain the sorted property
-    (highest priority with longest waiting time at head)
+    Use a heap to construct a priority queue of threads sorted by priority, to realise insertion and pop-maximum in log(n) time.
   constructor:
-    create a linked list to store threads
+	initialize the heap
   nextThread:
-    pop the thread on head
+    pop the thread on heap top, then
     return the popped thread
   pickNextThread:
-    return the thread on head
+    return the thread on heap top
 ThreadState:
   getEffectivePriority:
     ?
   wait for access:
-    insert to the linked list, check from the bottom
-    (if nextItem's priority >= my priority, insert behind it, as nextItem have longer waiting time)
+    insert this thread to the priority queue
   acquire:
     ?
 ```
@@ -140,6 +138,33 @@ ThreadState:
 
 
 # Test Case
+## Task I
+1. A traditional thread pool, which creates many thread and joins each of them once.
+1. An erroneous scheduler who joins a thread twice.
+1. A chain of thread each joining the subsequent one, until a certain depth, creating a chain of waiting. The last thread exits after some sleep/delay, and all other threads should also quit properly after the delay.
+
+##Task II
+1. A database reader/writer application similar to the in-class example;
+1. A bank account transaction model, let teller waiting for deposit, such that no two threads operate on the balance simultaneously and at any time the balance is nonnegative.
+1. A signal/broadcaster model where the slept process is waken up immediately after a broadcast. Test such that no thread overslept.
+
+##Task III
+1. Test the offset between expected sleeping time and actual slept time.
+1. Implement SleepSort in user space.
+
+##Task IV
+1. 5 Receivers wait and 2 senders came; after the racing condition, only 2 receivers got the message
+1. 5 senders wait and 2 receivers came; after the racing condition, only 2 senders succeed
+1. 50 senders and 50 receivers came; no one is left stuck after the racing condition.
+
+##Task V
+1. Make  priority inversion case and the system should not deadlock. 
+1. Make a reader/writer case and cause a livelock, to see the system is properly stucked (i.e. the writer is livelocked)
+1. Implement PrioritySort in user space.
+
+##Task VI
+1. Test the scope of information is proper.
+1. Test the case when there's only many chindren, but no adult.
 
 ***
 
