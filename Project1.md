@@ -196,9 +196,9 @@ Child:
         while self on source:
             boarding.acquire()
                 increase childrenAboard
-                isDriver = 0
+                isDriver = 1
                 while childrenAboard == 1 and adultOnSource > 0:
-                    isDriver = 1
+                    isDriver = 0
                     bd.wait()
                 bd.signal()
             boarding.release()
