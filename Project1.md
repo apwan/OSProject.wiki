@@ -1,11 +1,10 @@
-<h1 align="center">Operating System
-<br/><br/>
-Design Doc for Project 1</h1>
+<p align="center">Operating System</p>
+<h1 align="center">Design Doc for Project 1</h1>
 <p align="center">Instructed by <i>Xu Wei</i></p>
 <p align="center">Chen Xiaoqi, Ko Lok Sun, Wu Yijie, Zhang Hanrui<p>
 <p align="center">Due on Mar. 31, 2015</p>
 
-# [Solution](https://github.com/apwan06/OSProject/wiki/Project1)
+# [Thread System Design](https://github.com/apwan06/OSProject/wiki/Project1)
 
 ## TASK I: KThread.join()
 
@@ -15,19 +14,33 @@ Notice that Current thread != thread1.
 
 ### Requirment
   1. No busy waiting
-  2. join() is called at most once for each thread object
+  2. Return immediately when finished.
+  3. join() is called at most once for each thread object
 
   
 ### Solution
-We rely upon the scheduler's yield function to wait until the status of thread1 become finished.
+We can add `waitQueue` to hold threads that have to wait until this thread is finished. And move the threads in waitQueue to readyQueue when this thread is done.
+Since the threads in waitQueue are in status blocked, scheduler will not dispatch them until this thread is finished.
+Note that the this thread can not be currentThread and the waitQueue has been initialized before `join()` is called.
 
 ### Pseudocode
+In KThread.join():
 ```
-  while(this.status != finished)
-    yield();
-  (Do we need to destroy the finished thread object and TCB?)
+  if(currentThread.status != finished){
+    add currentThread to waitQueue
+    currentThread.sleep() //cause it to be blocked
+  }
 ```
+In KThread.finish()
+```
+   while(waitQueue has nextThread){
+      nextThread.ready()
+      remove nextThread from waitQueue
+   }
+   currentThread.status = finished //existing code
+   sleep()
 
+```
 ### Question
   1. Do we need to stop interrupt?
   2. Do we need to do some clean up? (tcb will be destroy in restoreState())
