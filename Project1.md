@@ -1,11 +1,10 @@
-<h1 align="center">Operating System
-<br/><br/>
-Design Doc for Project 1</h1>
+<p align="center">Operating System</p>
+<h1 align="center">Design Doc for Project 1</h1>
 <p align="center">Instructed by <i>Xu Wei</i></p>
 <p align="center">Chen Xiaoqi, Ko Lok Sun, Wu Yijie, Zhang Hanrui<p>
 <p align="center">Due on Mar. 31, 2015</p>
 
-# [Solution](https://github.com/apwan06/OSProject/wiki/Project1)
+# [Thread System Design](https://github.com/apwan06/OSProject/wiki/Project1)
 
 ## TASK I: KThread.join()
 
@@ -15,19 +14,35 @@ Notice that Current thread != thread1.
 
 ### Requirment
   1. No busy waiting
-  2. join() is called at most once for each thread object
+  2. Return immediately when finished.
+  3. join() is called at most once for each thread object
 
   
 ### Solution
-We rely upon the scheduler's yield function to wait until the status of thread1 become finished.
+We can add `waitQueue` to hold threads that have to wait until this thread is finished. And move the threads in waitQueue to readyQueue when this thread is done.
+Since the threads in waitQueue are in status blocked, scheduler will not dispatch them until this thread is finished.
+Note that there are two prerequisites:
+   1. This thread can not be currentThread, and 
+   2. The waitQueue has been initialized before `join()` is called (same as readyQueue).
 
 ### Pseudocode
+In KThread.join():
 ```
-  while(this.status != finished)
-    yield();
-  (Do we need to destroy the finished thread object and TCB?)
+  if(currentThread.status != finished){
+    add currentThread to waitQueue
+    currentThread.sleep() //cause it to be blocked
+  }
 ```
+In KThread.finish()
+```
+   while(waitQueue has nextThread){
+      nextThread.ready()
+      remove nextThread from waitQueue
+   }
+   currentThread.status = finished //existing code
+   sleep()
 
+```
 ### Question
   1. Do we need to stop interrupt?
   2. Do we need to do some clean up? (tcb will be destroy in restoreState())
@@ -43,27 +58,28 @@ Implement directly without semaphore. Lock and interrupt disable can be used
   2. Sleeper must no miss the wake up. (No preempt between wake)
 
 ### Solution
-We made a variable class that support the following methods: sleep, wake, wakeAll.
-
-#### sleep
-#### wake
-#### wakeAll
+We complete the following three functions of `Condition2` class: `sleep()`, `wake()`, `wakeAll()`.
 
 ### Pseudocode
 ```
-sleep:
-    add this thread to queue
-    release conditional lock
-    this thread sleep (removed from ready queue?)
-    acquire conditional lock (sleep should only received when wake or wakeAll is called)
-    (enable machine interrupt)
-wake:
-    (disable machine interrupt, make sure the next thread get the lock)
-    if queue not empty
-        queue.removeFirst().ready
-wakeAll:
-    while queue not empty
-        queue.removeFirst().ready
+constructor:
+  using the queue in scheduler to solve priority inversion problem
+sleep(){
+  add this thread to queue 
+  release conditional lock
+  this thread sleep (removed from ready queue?)
+  acquire conditional lock (sleep should only received when wake or wakeAll is called)
+  (enable machine interrupt)
+}
+wake(){
+  (disable machine interrupt, make sure the next thread get the lock)
+  if queue not empty
+    queue.removeFirst().ready
+}
+wakeAll(){
+  while queue not empty
+    queue.removeFirst().ready
+}
 ```
 
 ### Question
@@ -88,14 +104,14 @@ Upon each timer interrupt arrives, we scan the list to remove and wake up the ex
 
 ### Psuedocode
 ```
-    Create a list of pairs (thread, time)
-    waitUtil:
-        put (thread, waitTime) in the linked list / array
-    timerInerrupt:
-        check all thread in the linked list / array
-        if waitTime > currentTime
-            thread.ready()
-        currentThread.yield()
+  Create a list of pairs (thread, time)
+  waitUtil:
+    put (thread, waitTime) in the linked list / array
+  timerInerrupt:
+    check all thread in the linked list / array
+    if waitTime > currentTime
+      thread.ready()
+    currentThread.yield()
 ```
 
 ### Question
@@ -162,7 +178,7 @@ Use the heap to find the appropriate next thread with highest priority.
 PriorityQueue:
 
   constructor:
-	initialize the heap
+    initialize the heap (Using newThreadQueue(True) to create)
   nextThread:
     pop the thread on heap top, then
     return the popped thread
@@ -173,8 +189,12 @@ ThreadState:
     scan the thread donation relation tree, and find the parent element with maximum priority, return that priority.
   wait for access:
     insert this thread to the priority queue
+    if queue.priorityTransfer:
+      donate the priority to the thread
   acquire:
-    ?
+    (everytime a thread got a resource, say lock , samephores or conditional variable)
+    (this function will be called)
+    (Tell the scheduler which thread will receive donation)
 ```
 
 ## TASK VI: Boat Problem
