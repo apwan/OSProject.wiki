@@ -57,21 +57,19 @@ Implement priority scheduling in Nachos.
 ```
 PriorityQueue:
   IDEA:
-    Using insertion sort to maintain the sorted property
-    (highest priority with longest waiting time at head)
+    Use a heap to construct a priority queue of threads sorted by priority, to realise insertion and pop-maximum in log(n) time.
   constructor:
-    create a linked list to store threads
+	initialize the heap
   nextThread:
-    pop the thread on head
+    pop the thread on heap top, then
     return the popped thread
   pickNextThread:
-    return the thread on head
+    return the thread on heap top
 ThreadState:
   getEffectivePriority:
     ?
   wait for access:
-    insert to the linked list, check from the bottom
-    (if nextItem's priority >= my priority, insert behind it, as nextItem have longer waiting time)
+    insert this thread to the priority queue
   acquire:
     ?
 ```
