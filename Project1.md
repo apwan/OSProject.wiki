@@ -125,7 +125,6 @@ Use heap to maintain the priority queue, to quickly insert and remove.
 		while(heap top's waitTime > currentTime)
 			thread=heap.pop()
 			thread.ready()
-		currentThread.ready()
 ```
 
 ### Question
