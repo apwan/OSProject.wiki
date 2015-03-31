@@ -8,16 +8,37 @@ Design Doc for Project 1</h1>
 # [Solution](https://github.com/apwan06/OSProject/wiki/Project1)
 
 ## TASK I: KThread.join()
-```
-    Current Thread wait this thread to finish
 
-    wait until the this thread stop
-    while(not this thread finish)
+### Description 
+Current thread call thread1.join(), and wait thread1 finish
+Notice that Current thread != thread1.
+
+### Requirment
+  1. No busy waiting
+  2. join() is called at most once for each thread object
+
+### Pseudocode
+```
+  while(this.status != finished)
     yield();
-    (Do we need to destroy the finished thread object and TCB?)
-````
+  (Do we need to destroy the finished thread object and TCB?)
+```
+
+### Question
+  1. Do we need to stop interrupt?
+  2. Do we need to do some clean up? (tcb will be destroy in restoreState())
+  3. Do we need to handle priority donation here?
+
 ## TASK II:  Condition Variables
-Implement directly without semaphore.
+
+### Description
+Implement directly without semaphore. Lock and interrupt disable can be used
+
+### Requirement
+  1. No busy waiting
+  2. Sleeper must no miss the wake up. (No preempt between wake)
+
+### Pseudocode
 ```
 sleep:
     add this thread to queue
@@ -33,27 +54,66 @@ wakeAll:
     while queue not empty
         queue.removeFirst().ready
 ```
+
+### Question
+  1. How to make sure the sleeper only waked by wake call?
+  2. Will the 'enable machine interrupt' in sleep() crash the OS?
+  3. Do we need to 'disable machine interrupt' in wakeAll()?
+
 ## TASK III: Alarm Class
-Make the waitUntil call no busy waiting
+
+### Description
+Reimplement the waitUntil call without using busy waiting.
+
+### Requirement
+  1. No busy waiting.
+  2. Put the threads in ready queue after they wait AT LEAST (NOT EXACTLY) the
+  right amount of time.
+  3. waitUntil will be called by more than one thread (So we need array / linked list)
+
+### Psuedocode
 ```
     Create a list of pairs (thread, time)
     waitUtil:
-        put (thread, waitTime) in the list (Do we need to sort the list?)
+        put (thread, waitTime) in the linked list / array
     timerInerrupt:
-        check all thread in the queue
+        check all thread in the linked list / array
         if waitTime > currentTime
             thread.ready()
         currentThread.yield()
 ```
+
+### Question
+  1. Do we need to sort the linked list?
+  2. Is it ok without using machine interrupt.disable()
+
 ## TASK IV: Synchronous Send/Receive
+
+### Description
 one-word messages.
+
+### Requirement
+  1. No busy waiting
+  2. No message buffer
+  3. Send only return after a reader read the message
+
+### Psuedocode
+This task is similar to the producer-consumer model
 ```
     Using 1 lock with two conditional variable,
     Similar to producer consumer code in textbook
 ```
 
 ## TASK V:  PriorityScheduler Class
+
+### Description
 Implement priority scheduling in Nachos.
+
+### Requirement
+  1. No busy waiting
+  2. Solve priority inversion problem
+
+### Psuedocode
 ```
 PriorityQueue:
   IDEA:
