@@ -124,12 +124,20 @@ This task is similar to the producer-consumer model.
 	
 	Send(message):
 		lock.acquire();
-			
+			while(buffer!=null)
+				send.await();
+			buffer=message;
+			receive.signal();
 		lock.release();
 	
 	Receive():
 		lock.acquire();
-			
+			while(buffer==null)
+				receive.await();
+			tmp=buffer;
+			buffer=null;
+			send.signal();
+			return tmp;
 		lock.release();
 ```
 
