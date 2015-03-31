@@ -161,6 +161,8 @@ This task is similar to the producer-consumer model.
 	
 	Receive():
 		lock.acquire();
+			if(buffer==null)
+				send.signal();
 			while(buffer==null)
 				receive.await();
 			tmp=buffer;
