@@ -243,7 +243,7 @@ Peudocode comes as below (for convenience, assume that all the operations done t
 #Shared variables:
 
 state of the boat
-Integer adultsOnSource, childrenOnSource, childrenAboard, childrenDeparted
+Integer adultsOnSource, childrenOnSource, childrenAboard
 lock boarding, childrenUnload
 corresponding condition variable bd, cu
 
@@ -258,7 +258,7 @@ Adult:
     increase adultsOnSource
     while self on source:
         boarding.acquire()
-            while childrenAboard > 0 or childrenOnSource > 1 or boat at dest or childrenDeparted<2:
+            while childrenAboard > 0 or childrenOnSource > 1 or boat at dest:
                 bd.wait()
             decrease adultsOnSource
             adultToDest()
@@ -278,15 +278,17 @@ Child:
                 bd.signal()
             boarding.release()
         while self on source:
-			## consider: if childrenDeparted>=2 and adultOnSource > 0
-				## bd.wait(), continue
             boarding.acquire()
                 increase childrenAboard
-				increase childrenDeparted
                 isDriver = 1
                 while childrenAboard == 1 and adultOnSource > 0:
-                    isDriver = 0
-                    bd.wait()
+                    if childrenOnSource == 1:
+                        childrenAboard = 0
+                        bd.wait()
+                        childrenAboard = 1
+                    else:
+                        isDriver = 0
+                        bd.wait()
                 bd.signal()
             boarding.release()
             if isDriver == 1:
