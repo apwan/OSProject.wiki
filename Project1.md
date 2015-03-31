@@ -65,20 +65,26 @@ We complete the following three functions of `Condition2` class: `sleep()`, `wak
 constructor:
   using the queue in scheduler to solve priority inversion problem
 sleep(){
-  add this thread to queue 
+  
   release conditional lock
-  this thread sleep (removed from ready queue?)
-  acquire conditional lock (sleep should only received when wake or wakeAll is called)
-  (enable machine interrupt)
+  disable interrupt
+  add this thread to queue 
+  this thread sleep
+  enable interrupt
+  acquire conditional lock
+  
 }
 wake(){
-  (disable machine interrupt, make sure the next thread get the lock)
-  if queue not empty
+  disable interrupt
+  if(queue not empty){
     queue.removeFirst().ready
+  }
+  enable interrupt
 }
 wakeAll(){
-  while queue not empty
-    queue.removeFirst().ready
+  while(queue not empty){
+    queue.removeFirst().ready()
+  }
 }
 ```
 
