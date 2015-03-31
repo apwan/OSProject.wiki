@@ -17,6 +17,10 @@ Notice that Current thread != thread1.
   1. No busy waiting
   2. join() is called at most once for each thread object
 
+  
+### Solution
+We rely upon the scheduler's yield function to wait until the status of thread1 become finished.
+
 ### Pseudocode
 ```
   while(this.status != finished)
@@ -37,6 +41,13 @@ Implement directly without semaphore. Lock and interrupt disable can be used
 ### Requirement
   1. No busy waiting
   2. Sleeper must no miss the wake up. (No preempt between wake)
+
+### Solution
+We made a variable class that support the following methods: sleep, wake, wakeAll.
+
+#### sleep
+#### wake
+#### wakeAll
 
 ### Pseudocode
 ```
@@ -71,6 +82,10 @@ Reimplement the waitUntil call without using busy waiting.
   right amount of time.
   3. waitUntil will be called by more than one thread (So we need array / linked list)
 
+### Solution
+The class maintains a list of upcoming threads-to-wake, in time sequence, and add new items in corresponding order.
+Upon each timer interrupt arrives, we scan the list to remove and wake up the expired items.
+
 ### Psuedocode
 ```
     Create a list of pairs (thread, time)
@@ -97,8 +112,11 @@ one-word messages.
   2. No message buffer
   3. Send only return after a reader read the message
 
+### Solution
+This task is similar to the producer-consumer model.
+
+  
 ### Psuedocode
-This task is similar to the producer-consumer model
 ```
     Using 1 lock with two conditional variable,
     Similar to producer consumer code in textbook
@@ -113,11 +131,17 @@ Implement priority scheduling in Nachos.
   1. No busy waiting
   2. Solve priority inversion problem
 
+### Solution
+We use a heap to construct a priority queue of threads sorted by priority, to realise insertion and pop-maximum in log(n) time.
+
+Each time a lock allocates a queue, it is also monitored by the scheduler; we find the lock acquiring relationship between threads by these queue, and calculate the new priority after priority donation. 
+
+Use the heap to find the appropriate next thread with highest priority.
+
 ### Psuedocode
 ```
 PriorityQueue:
-  IDEA:
-    Use a heap to construct a priority queue of threads sorted by priority, to realise insertion and pop-maximum in log(n) time.
+
   constructor:
 	initialize the heap
   nextThread:
@@ -127,7 +151,7 @@ PriorityQueue:
     return the thread on heap top
 ThreadState:
   getEffectivePriority:
-    ?
+    scan the thread donation relation tree, and find the parent element with maximum priority, return that priority.
   wait for access:
     insert this thread to the priority queue
   acquire:
