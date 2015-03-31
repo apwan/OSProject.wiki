@@ -234,7 +234,8 @@ The strategies are stated as below:
 
 When the procedure finalizes, the parent thread could be informed by observing that the number of children and adults on the "source" island becomes 0. Note that this is indeed an one-way communication, for that the parent thread never tries to modify that value. In fact, the parent thread do literally nothing except for starting and terminating the whole procedure.
 
-Note that adults should not try to depart before at least two children has departed; otherwise, the boat cannot be driven back.
+Note that adults should not try to depart before at least two children has departed; otherwise, the boat cannot be driven back; 
+also, when there's only one children, it should yield to adults for boarding.
 
 ###Pseudocode
 
