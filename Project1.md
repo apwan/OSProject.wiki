@@ -142,7 +142,7 @@ one-word messages.
   3. Send only return after a reader read the message
 
 ### Solution
-This task is similar to the producer-consumer model.
+This task is similar to the producer-consumer model. The sender will wait upon receiver if message buffer occupied, and wake up a receiver after storing message; the receiver will try waking up a sender if there's no message, then wait upon sender if no message available.
 
   
 ### Psuedocode
