@@ -283,9 +283,9 @@ Child:
                 isDriver = 1
                 while childrenAboard == 1 and adultOnSource > 0:
                     if childrenOnSource == 1:
-                        childrenAboard = 0
+                        decrease childrenAboard
                         bd.wait()
-                        childrenAboard = 1
+                        increase childrenAboard
                     else:
                         isDriver = 0
                         bd.wait()
