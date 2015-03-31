@@ -153,8 +153,8 @@ This task is similar to the producer-consumer model.
 			tmp=buffer;
 			buffer=null;
 			send.signal();
-			return tmp;
 		lock.release();
+		return tmp;
 ```
 
 ## TASK V:  PriorityScheduler Class
