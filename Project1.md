@@ -28,7 +28,7 @@ Note that there are two prerequisites:
 ### Pseudocode
 In KThread.join():
 ```
-  if(currentThread.status != finished){
+  if(this.status != finished){
     add currentThread to waitQueue
     currentThread.sleep() //cause it to be blocked
   }
