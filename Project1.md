@@ -150,17 +150,19 @@ All the arithmetic operations above would be implemented through operations on s
 The strategies are stated as below:
   1. For children, if they detect that there are more than 1 children on the "source" island, they try to board the boat and be the driver. If there is exactly 1 child, try to board as rider. Each time a boat reaches the "destination" island, they try to board the boat and set off then there is 1 child aboard. If there is only 1 child on the "source" island, he simply board as the driver and set off.
   2. For adults, if they are on the "destination" island, or there are more than 1 children on the "source" island, they do nothing. Otherwise they try to board the boat and set off immediately.
+
 When the procedure finalizes, the parent thread could be informed by observing that the number of children and adults on the "source" island becomes 0. Note that this is indeed an one-way communication, for that the parent thread never tries to modify that value. In fact, the parent thread do literally nothing except for starting and terminating the whole procedure.
 
 ###Pseudocode
 
 Peudocode comes as below (for convenience, assume that all the operations done to integer variables are atomic):
 ```
-Shared variables:
-    state of the boat
-    Integer adultsOnSource, childrenOnSource, childrenAboard
-    lock boarding, childrenUnload
-    corresponding condition variable bd, cu
+#Shared variables:
+
+state of the boat
+Integer adultsOnSource, childrenOnSource, childrenAboard
+lock boarding, childrenUnload
+corresponding condition variable bd, cu
 
 Parent:
     start adults and children
