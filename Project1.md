@@ -135,18 +135,25 @@ ThreadState:
 ```
 
 ## TASK VI: Boat Problem
+
 ###Assumptions
+
 First here comes our assumptions on the intelligence of people on the islands. It is reasonable that they should be able to figure out the island they are currently on, whether they are on the boat or not, the state of the boat. They should be able to follow some universal strategy for each child and adult. Also we reasonably assume that everyone on the islands have the ability to do simple arithmetic operations. That is, each one of them is able to:
   1. Count the number of adults and children on his current island;
   2. Decrease the corresponding number when seeing people leave his island;
   3. Increase the corresponding number when seeing people arriving at his island.
+
 All the arithmetic operations above would be implemented through operations on shared variables done by each thread individually.
+
 ###Strategies
+
 The strategies are stated as below:
   1. For children, if they detect that there are more than 1 children on the "source" island, they try to board the boat and be the driver. If there is exactly 1 child, try to board as rider. Each time a boat reaches the "destination" island, they try to board the boat and set off then there is 1 child aboard. If there is only 1 child on the "source" island, he simply board as the driver and set off.
   2. For adults, if they are on the "destination" island, or there are more than 1 children on the "source" island, they do nothing. Otherwise they try to board the boat and set off immediately.
 When the procedure finalizes, the parent thread could be informed by observing that the number of children and adults on the "source" island becomes 0. Note that this is indeed an one-way communication, for that the parent thread never tries to modify that value. In fact, the parent thread do literally nothing except for starting and terminating the whole procedure.
+
 ###Pseudocode
+
 Peudocode comes as below (for convenience, assume that all the operations done to integer variables are atomic):
 ```
 Shared variables:
