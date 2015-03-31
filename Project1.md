@@ -247,6 +247,7 @@ corresponding condition variable bd, cu
 
 Parent:
     start adults and children
+    wait(0)
     while adultsOnSource + childrenOnSource > 0:
         wait()
     return
