@@ -21,7 +21,9 @@ Notice that Current thread != thread1.
 ### Solution
 We can add `waitQueue` to hold threads that have to wait until this thread is finished. And move the threads in waitQueue to readyQueue when this thread is done.
 Since the threads in waitQueue are in status blocked, scheduler will not dispatch them until this thread is finished.
-Note that the this thread can not be currentThread and the waitQueue has been initialized before `join()` is called.
+Note that there are two prerequisites:
+   1. This thread can not be currentThread, and 
+   2. The waitQueue has been initialized before `join()` is called (same as readyQueue).
 
 ### Pseudocode
 In KThread.join():
@@ -56,29 +58,28 @@ Implement directly without semaphore. Lock and interrupt disable can be used
   2. Sleeper must no miss the wake up. (No preempt between wake)
 
 ### Solution
-We made a variable class that support the following methods: sleep, wake, wakeAll.
-
-#### sleep
-#### wake
-#### wakeAll
+We complete the following three functions of `Condition2` class: `sleep()`, `wake()`, `wakeAll()`.
 
 ### Pseudocode
 ```
 constructor:
-  using the queue in schedular to solve priority inversion problem
-sleep:
+  using the queue in scheduler to solve priority inversion problem
+sleep(){
   add this thread to queue 
   release conditional lock
   this thread sleep (removed from ready queue?)
   acquire conditional lock (sleep should only received when wake or wakeAll is called)
   (enable machine interrupt)
-wake:
+}
+wake(){
   (disable machine interrupt, make sure the next thread get the lock)
   if queue not empty
     queue.removeFirst().ready
-wakeAll:
+}
+wakeAll(){
   while queue not empty
     queue.removeFirst().ready
+}
 ```
 
 ### Question
