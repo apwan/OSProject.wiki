@@ -278,6 +278,8 @@ Child:
                 bd.signal()
             boarding.release()
         while self on source:
+			## consider: if childrenDeparted>=2 and adultOnSource > 0
+				## bd.wait(), continue
             boarding.acquire()
                 increase childrenAboard
 				increase childrenDeparted
