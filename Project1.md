@@ -100,18 +100,26 @@ Reimplement the waitUntil call without using busy waiting.
 
 ### Solution
 The class maintains a list of upcoming threads-to-wake, in time sequence, and add new items in corresponding order.
+
 Upon each timer interrupt arrives, we scan the list to remove and wake up the expired items.
+
+Use heap to maintain the priority queue, to quickly insert and remove.
 
 ### Psuedocode
 ```
-  Create a list of pairs (thread, time)
-  waitUtil:
-    put (thread, waitTime) in the linked list / array
-  timerInerrupt:
-    check all thread in the linked list / array
-    if waitTime > currentTime
-      thread.ready()
-    currentThread.yield()
+	construct:
+		Create a heap of pairs (thread, time)
+  
+	waitUtil:
+		put (thread, waitTime) in the heap;
+		thread.yield()
+ 
+	timerInerrupt:
+		currentThread.yield()
+		while(heap top's waitTime > currentTime)
+			thread=heap.pop()
+			thread.ready()
+		currentThread.ready()
 ```
 
 ### Question
