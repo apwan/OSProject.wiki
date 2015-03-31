@@ -135,7 +135,80 @@ ThreadState:
 ```
 
 ## TASK VI: Boat Problem
+First here comes our assumptions on the intelligence of people on the islands. It is reasonable that they should be able to figure out the island they are currently on, whether they are on the boat or not, the state of the boat. They should be able to follow some universal strategy for each child and adult. Also we reasonably assume that everyone on the islands have the ability to do simple arithmetic operations. That is, each one of them is able to:
+  1. Count the number of adults and children on his current island;
+  2. Decrease the corresponding number when seeing people leave his island;
+  3. Increase the corresponding number when seeing people arriving at his island.
+All the arithmetic operations above would be implemented through operations on shared variables done by each thread individually.
+The strategies are stated as below:
+  1. For children, if they detect that there are more than 1 children on the "source" island, they try to board the boat and be the driver. If there is exactly 1 child, try to board as rider. Each time a boat reaches the "destination" island, they try to board the boat and set off then there is 1 child aboard. If there is only 1 child on the "source" island, he simply board as the driver and set off.
+  2. For adults, if they are on the "destination" island, or there are more than 1 children on the "source" island, they do nothing. Otherwise they try to board the boat and set off immediately.
+When the procedure finalizes, the parent thread could be informed by observing that the number of children and adults on the "source" island becomes 0. Note that this is indeed an one-way communication, for that the parent thread never tries to modify that value. In fact, the parent thread do literally nothing except for starting and terminating the whole procedure.
+Peudocode comes as below (for convenience, assume that all the operations done to integer variables are atomic):
+```
+Shared variables:
+    state of the boat
+    Integer adultsOnSource, childrenOnSource, childrenAboard
+    lock boarding, childrenUnload
+    corresponding condition variable bd, cu
 
+Parent:
+    start adults and children
+    while adultsOnSource + childrenOnSource > 0:
+        wait()
+    return
+
+Adult:
+    increase adultsOnSource
+    while self on source:
+        boarding.acquire()
+            while childrenAboard > 0 or childrenOnSource > 1 or boat at dest:
+                bd.wait()
+            decrease adultsOnSource
+            adultToDest()
+            bd.signal()
+        boarding.release()
+    return
+
+Child:
+    increase childrenOnSource
+    while true:
+        while self on dest:
+            boarding.acquire()
+                while childrenAboard > 0 or adultsOnSource == 0 or boat at source:
+                    bd.wait()
+                childDriveToSource()
+                increase childrenOnSource
+                bd.signal()
+            boarding.release()
+        while self on source:
+            boarding.acquire()
+                increase childrenAboard
+                isDriver = 0
+                while childrenAboard == 1 and adultOnSource > 0:
+                    isDriver = 1
+                    bd.wait()
+                bd.signal()
+            boarding.release()
+            if isDriver == 1:
+                childrenUnload.acquire()
+                    childDriveToDest()
+                    decrease childrenOnSource
+                    decrease childrenAboard
+                    cu.signal()
+                childrenUnload.release()
+            else:
+                childrenUnload.acquire()
+                    while childrenAboard > 1:
+                        cu.wait()
+                    childRideToDest()
+                    decrease childrenOnSource
+                    childDriveToSource()
+                    increase childrenOnSource
+                    decrease childrenAboard
+                childrenUnload.release()
+    return
+```
 
 # Test Case
 ## Task I
