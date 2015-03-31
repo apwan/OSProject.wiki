@@ -118,8 +118,19 @@ This task is similar to the producer-consumer model.
   
 ### Psuedocode
 ```
-    Using 1 lock with two conditional variable,
-    Similar to producer consumer code in textbook
+	Lock lock;
+	Condition Variable send(lock),receive(lock)
+	Word buffer;
+	
+	Send(message):
+		lock.acquire();
+			
+		lock.release();
+	
+	Receive():
+		lock.acquire();
+			
+		lock.release();
 ```
 
 ## TASK V:  PriorityScheduler Class
