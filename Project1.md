@@ -234,6 +234,8 @@ The strategies are stated as below:
 
 When the procedure finalizes, the parent thread could be informed by observing that the number of children and adults on the "source" island becomes 0. Note that this is indeed an one-way communication, for that the parent thread never tries to modify that value. In fact, the parent thread do literally nothing except for starting and terminating the whole procedure.
 
+Note that adults should not try to depart before at least two children has departed; otherwise, the boat cannot be driven back.
+
 ###Pseudocode
 
 Peudocode comes as below (for convenience, assume that all the operations done to integer variables are atomic):
@@ -241,7 +243,7 @@ Peudocode comes as below (for convenience, assume that all the operations done t
 #Shared variables:
 
 state of the boat
-Integer adultsOnSource, childrenOnSource, childrenAboard
+Integer adultsOnSource, childrenOnSource, childrenAboard, childrenDeparted
 lock boarding, childrenUnload
 corresponding condition variable bd, cu
 
@@ -256,7 +258,7 @@ Adult:
     increase adultsOnSource
     while self on source:
         boarding.acquire()
-            while childrenAboard > 0 or childrenOnSource > 1 or boat at dest:
+            while childrenAboard > 0 or childrenOnSource > 1 or boat at dest or childrenDeparted<2:
                 bd.wait()
             decrease adultsOnSource
             adultToDest()
@@ -278,6 +280,7 @@ Child:
         while self on source:
             boarding.acquire()
                 increase childrenAboard
+				increase childrenDeparted
                 isDriver = 1
                 while childrenAboard == 1 and adultOnSource > 0:
                     isDriver = 0
