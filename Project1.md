@@ -8,7 +8,7 @@
 
 ## TASK I: KThread.join()
 
-### Description 
+### Description
 Current thread call thread1.join(), and wait thread1 finish
 Notice that Current thread != thread1.
 
@@ -17,16 +17,16 @@ Notice that Current thread != thread1.
   2. Return immediately when finished.
   3. join() is called at most once for each thread object
 
-  
+
 ### Solution
 We can add `waitQueue` to hold threads that have to wait until this thread is finished. And move the threads in waitQueue to readyQueue when this thread is done.
 Since the threads in waitQueue are in status blocked (by calling `sleep()`), scheduler will not dispatch them until this thread is finished.
 Note that there are some prerequisites:
-   1. This thread can not be currentThread, and 
+   1. This thread can not be currentThread, and
    2. The waitQueue has been initialized before `join()` is called (same as readyQueue).
-   3. The interrupt should be disabled before add the current thread to `waitQueue`, since all the operations are atomic and the method `sleep()` also requires that the interrupt is disabled.
+   3. <font color="#FF0000">The interrupt should be disabled before add the current thread to `waitQueue`, since all the operations are atomic and the method `sleep()` also requires that the interrupt is disabled.</font>
 
-Also note that the `tcb` will be destroyed by the next thread to run and the priority donation is handled by scheduler. 
+Also note that the <font color="FF0000">`tcb` will be destroyed by the next thread to run and the priority donation is handled by scheduler.</font> 
 
 ### Pseudocode
 In KThread.join():
@@ -47,14 +47,11 @@ In KThread.finish():
       remove nextThread from waitQueue
    }
    ...//existing code
-   currentThread.status = finished 
+   currentThread.status = finished
    sleep()
 
 ```
-### Question
-  1. Do we need to stop interrupt?
-  2. Do we need to do some clean up? (tcb will be destroy in restoreState())
-  3. Do we need to handle priority donation here?
+
 
 ## TASK II:  Condition Variables
 
@@ -73,14 +70,14 @@ We complete the following three functions of `Condition2` class: `sleep()`, `wak
 constructor:
   using the queue in scheduler to solve priority inversion problem
 sleep(){
-  
+
   release conditional lock
   disable interrupt
-  add this thread to queue 
+  add this thread to queue
   this thread sleep
   enable interrupt
   acquire conditional lock
-  
+
 }
 wake(){
   disable interrupt
@@ -123,11 +120,11 @@ Use heap to maintain the priority queue, to quickly insert and remove.
 ```
 	construct:
 		Create a heap of pairs (thread, time)
-  
+
 	waitUtil:
 		put (thread, waitTime) in the heap;
 		thread.yield()
- 
+
 	timerInerrupt:
 		currentThread.yield()
 		while(heap top's waitTime > currentTime)
@@ -152,13 +149,13 @@ one-word messages.
 ### Solution
 This task is similar to the producer-consumer model. The sender will wait upon receiver if message buffer occupied, and wake up a receiver after storing message; the receiver will try waking up a sender if there's no message, then wait upon sender if no message available.
 
-  
+
 ### Psuedocode
 ```
 	Lock lock;
 	Condition Variable send(lock),receive(lock)
 	Word buffer;
-	
+
 	Send(message):
 		lock.acquire();
 			while(buffer!=null)
@@ -166,7 +163,7 @@ This task is similar to the producer-consumer model. The sender will wait upon r
 			buffer=message;
 			receive.signal();
 		lock.release();
-	
+
 	Receive():
 		lock.acquire();
 			if(buffer==null)
@@ -192,7 +189,7 @@ Implement priority scheduling in Nachos.
 ### Solution
 We use a heap to construct a priority queue of threads sorted by priority, to realise insertion and pop-maximum in log(n) time.
 
-Each time a lock allocates a queue, it is also monitored by the scheduler; we find the lock acquiring relationship between threads by these queue, and calculate the new priority after priority donation. 
+Each time a lock allocates a queue, it is also monitored by the scheduler; we find the lock acquiring relationship between threads by these queue, and calculate the new priority after priority donation.
 
 Use the heap to find the appropriate next thread with highest priority.
 
@@ -209,7 +206,7 @@ PriorityQueue:
     return the thread on heap top
 ThreadState:
   getEffectivePriority:
-    scan the thread donation relation tree, 
+    scan the thread donation relation tree,
 		and find the parent element with maximum priority;
 	return that priority.
   wait for access:
@@ -217,7 +214,7 @@ ThreadState:
     if queue.priorityTransfer:
       donate the priority to the thread
   acquire:
-    (everytime a thread got a resource, 
+    (everytime a thread got a resource,
 		say lock , samephores or conditional variable)
     (this function will be called)
     (Tell the scheduler which thread will receive donation)
@@ -242,7 +239,7 @@ The strategies are stated as below:
 
 When the procedure finalizes, the parent thread could be informed by observing that the number of children and adults on the "source" island becomes 0. Note that this is indeed an one-way communication, for that the parent thread never tries to modify that value. In fact, the parent thread do literally nothing except for starting and terminating the whole procedure.
 
-Note that adults should not try to depart before at least two children has departed; otherwise, the boat cannot be driven back; 
+Note that adults should not try to depart before at least two children has departed; otherwise, the boat cannot be driven back;
 also, when there's only one children, it should yield to adults for boarding.
 
 ###Pseudocode
@@ -341,7 +338,7 @@ Child:
 1. 50 senders and 50 receivers came; no one is left stuck after the racing condition.
 
 ##Task V
-1. Make  priority inversion case and the system should not deadlock. 
+1. Make  priority inversion case and the system should not deadlock.
 1. Make a reader/writer case and cause a livelock, to see the system is properly stucked (i.e. the writer is livelocked)
 1. Implement PrioritySort in user space.
 
