@@ -20,26 +20,34 @@ Notice that Current thread != thread1.
   
 ### Solution
 We can add `waitQueue` to hold threads that have to wait until this thread is finished. And move the threads in waitQueue to readyQueue when this thread is done.
-Since the threads in waitQueue are in status blocked, scheduler will not dispatch them until this thread is finished.
-Note that there are two prerequisites:
+Since the threads in waitQueue are in status blocked (by calling `sleep()`), scheduler will not dispatch them until this thread is finished.
+Note that there are some prerequisites:
    1. This thread can not be currentThread, and 
    2. The waitQueue has been initialized before `join()` is called (same as readyQueue).
+   3. The interrupt should be disabled before add the current thread to `waitQueue`, since all the operations are atomic and the method `sleep()` also requires that the interrupt is disabled.
+
+Also note that the `tcb` will be destroyed by the next thread to run and the priority donation is handled by scheduler. 
 
 ### Pseudocode
 In KThread.join():
 ```
+  disable interrupt
   if(this.status != finished){
     add currentThread to waitQueue
     currentThread.sleep() //cause it to be blocked
   }
+  restore interrupt
 ```
-In KThread.finish()
+In KThread.finish():
 ```
+   ...
+   //the interrupt has been disabled
    while(waitQueue has nextThread){
       nextThread.ready()
       remove nextThread from waitQueue
    }
-   currentThread.status = finished //existing code
+   ...//existing code
+   currentThread.status = finished 
    sleep()
 
 ```
