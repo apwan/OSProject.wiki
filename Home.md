@@ -10,4 +10,5 @@ Welcome to the OSProject wiki!
     2. In KThread.fork(), if the interrupt has already been disabled(e.g., when _idle_ forks), then it will still be disabled after restore().
 
 ## Links
-[Design Doc for Project 1](https://github.com/apwan06/OSProject/wiki/Project1)
+* [Project 1 initial design] (https://github.com/apwan06/OSProject/blob/master/submit/proj1-initial-design.pdf)
+* [Project 1 final design](https://github.com/apwan06/OSProject/wiki/Project1)
