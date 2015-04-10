@@ -1,8 +1,8 @@
 <p align="center">Operating System</p>
 <h1 align="center">Design Doc for Project 1</h1>
 <p align="center">Instructed by <i>Xu Wei</i></p>
-<p align="center">Chen Xiaoqi, Ko Lok Sun, Wu Yijie, Zhang Hanrui<p>
-<p align="center">Due on Mar. 31, 2015</p>
+<p align="center">Chen Xiaoqi, Ku Lok Sun, Wu Yijie, Zhang Hanrui<p>
+<p align="center">Due on April. 14, 2015</p>
 
 # [Thread System Design](https://github.com/apwan06/OSProject/wiki/Project1)
 
