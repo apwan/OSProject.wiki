@@ -118,18 +118,21 @@ Use heap to maintain the priority queue, to quickly insert and remove.
 
 ### Psuedocode
 ```
-	construct:
-		Create a heap of pairs (thread, time)
+  construct:
+    Create a heap of pairs (thread, time)
 
-	waitUtil:
-		put (thread, waitTime) in the heap;
-		thread.yield()
+  waitUtil:
+    diable timer interrupt # Tips from tutor 
+    put (thread, waitTime) in the heap;
+    thread.yield() # Tutor ask why we don't sleep on conditional variable here
+    enable timer interrupt # Tips from tutor
 
-	timerInerrupt:
-		currentThread.yield()
-		while(heap top's waitTime > currentTime)
-			thread=heap.pop()
-			thread.ready()
+  timerInerrupt:
+    # Do we need to disable interrupt?
+    currentThread.yield()
+    while(heap top's waitTime > currentTime)
+      thread=heap.pop()
+      thread.ready()
 ```
 
 ### Question
@@ -149,32 +152,39 @@ one-word messages.
 ### Solution
 This task is similar to the producer-consumer model. The sender will wait upon receiver if message buffer occupied, and wake up a receiver after storing message; the receiver will try waking up a sender if there's no message, then wait upon sender if no message available.
 
+### Question
+  1. Will starvation be a problem ?
+  2. Do we need to use wakeAll() ?
 
 ### Psuedocode
 ```
-	Lock lock;
-	Condition Variable send(lock),receive(lock)
-	Word buffer;
+  Lock lock;
+  Condition Variable sendCV(lock),receiveCV(lock)
+  Semaphore waitRecevier
+  Word buffer;
 
-	Send(message):
-		lock.acquire();
-			while(buffer!=null)
-				send.await();
-			buffer=message;
-			receive.signal();
-		lock.release();
+  Send(message):
+    lock.acquire();
+      while(buffer != null)
+        send.await();
+      buffer = message;
+      receive.signal(); # Wake at most one Receiver 
+      waitReceiver.P(); # Waiting Receiver
+    lock.release();
+    # Let receiver to wake sender?
 
-	Receive():
-		lock.acquire();
-			if(buffer==null)
-				send.signal();
-			while(buffer==null)
-				receive.await();
-			tmp=buffer;
-			buffer=null;
-			send.signal();
-		lock.release();
-		return tmp;
+  Receive():
+    lock.acquire();
+      if(buffer == null)
+        send.signal();
+      while(buffer == null)
+        receive.await();
+      tmp=buffer;
+      buffer=null;
+      waitReceiver.V(); # Tell sender I got the message 
+      send.signal(); # Do we need to use wakeAll? wakeAll may lower the chance of starvation
+    lock.release();
+    return tmp;
 ```
 
 ## TASK V:  PriorityScheduler Class
@@ -207,15 +217,15 @@ PriorityQueue:
 ThreadState:
   getEffectivePriority:
     scan the thread donation relation tree,
-		and find the parent element with maximum priority;
-	return that priority.
+    and find the parent element with maximum priority;
+  return that priority.
   wait for access:
     insert this thread to the priority queue
     if queue.priorityTransfer:
       donate the priority to the thread
   acquire:
     (everytime a thread got a resource,
-		say lock , samephores or conditional variable)
+    say lock , samephores or conditional variable)
     (this function will be called)
     (Tell the scheduler which thread will receive donation)
 ```
