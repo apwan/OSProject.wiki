@@ -152,9 +152,18 @@ one-word messages.
 ### Solution
 This task is similar to the producer-consumer model. The sender will wait upon receiver if message buffer occupied, and wake up a receiver after storing message; the receiver will try waking up a sender if there's no message, then wait upon sender if no message available.
 
+### Note
+  1. We should not use wakeAll() to wake receiver, at most one receiver can be running
+  2. There will be starvation. As FIFO property is not guarenteed
+    1. Sender 1 sent a message. Receiver 1 reading. Sender 2 sleeping on CV. Sender 3 is going to send message. 
+    2. Receiver 1 set buffer to null and wake sender 1
+    3. Sender 1 release the lock
+    4. Sender 3 get the lock and find buffer is empty.
+    5. Sender 3 send message
+    6. Sender 2 sleep again as it found message is not empty
+
 ### Question
-  1. Will starvation be a problem ?
-  2. Do we need to use wakeAll() ?
+  1. Is starvation matter? (No dead lock, but live lock may occur when there are lots of message sending)
 
 ### Psuedocode
 ```
@@ -182,7 +191,7 @@ This task is similar to the producer-consumer model. The sender will wait upon r
       tmp=buffer;
       buffer=null;
       waitReceiver.V(); # Tell sender I got the message 
-      send.signal(); # Do we need to use wakeAll? wakeAll may lower the chance of starvation
+      send.signal();
     lock.release();
     return tmp;
 ```
