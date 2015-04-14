@@ -357,6 +357,11 @@ Child:
 ```
 
 # Test Case
+
+## Description
+We added a TestManager class to automate the testing. When a test object is created, it will be added to the TestManager. After all test cases are tested, TestManager will report the result. We can find out how many and which case is fail easily. 
+We also have a python script to parse the output of task VI. It saves lots of time on checking the validity of our solution.
+
 ## Task I
 1. A traditional thread pool, which creates many thread and joins each of them once.
 1. An erroneous scheduler who joins a thread twice.
