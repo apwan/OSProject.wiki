@@ -211,14 +211,16 @@ Each time a lock allocates a queue, it is also monitored by the scheduler; we fi
 Use the heap to find the appropriate next thread with highest priority.
 
 Methods that need to be implemented:
-1.PriorityScheduler.PriorityQueue:
-  * acquire:
-  * nextThread:
-  * pickNextThread:
-2.PriorityScheduler.ThreadState:
-  * setPriority:
-  * waitForAccess:
-  * getEffectivePriority:
+
+1. PriorityScheduler.PriorityQueue:
+   * acquire:
+   * nextThread:
+   * pickNextThread:
+
+2. PriorityScheduler.ThreadState:
+   * setPriority:
+   * waitForAccess:
+   * getEffectivePriority:
 
 ### Psuedocode
 ```
