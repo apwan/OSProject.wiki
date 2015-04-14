@@ -304,9 +304,9 @@ Adult:
 
 Child:
     increase childrenOnSource
-    <font color="#FF0000">yield()</font>
+    {yield()}
     while true:
-        <font color="#FF0000">isDriver = 1</font>
+        {isDriver = 1}
         while self on dest:
             boarding.acquire()
                 while childrenAboard > 0 or boat at source:
@@ -317,14 +317,11 @@ Child:
             boarding.release()
         while self on source:
             boarding.acquire()
-                <font color="#FF0000">
-                while childrenAboard == 2 or boat at dest:
-                    bd.sleep()
-                </font>
+                {while childrenAboard == 2 or boat at dest:
+                    bd.sleep()}
                 increase childrenAboard
                 isDriver = 1
-                <font color="#FF0000">
-                while isDriver == 1 and childrenAboard == 1 and childOnSource + adultOnSource > 0 or boat at dest:
+                {while isDriver == 1 and childrenAboard == 1 and childOnSource + adultOnSource > 0 or boat at dest:
                     if childrenOnSource == 1 or boat at dest:
                         decrease childrenAboard
                         bd.sleep()
@@ -334,36 +331,25 @@ Child:
                         bd.wakeAll()
                         bd.sleep()
                 if childrenOnSource == 1 and isDriver == 1:
-                    decrease childrenAboard
-                </font>
+                    decrease childrenAboard}
                 bd.wakeAll()
             boarding.release()
             if isDriver == 1:
                 childrenUnload.acquire()
                     childDriveToDest()
                     decrease childrenOnSource
-                    <font color="#FF0000">
-                    (decrease childrenAboard) deleted
-                    </font>
+                    {(decrease childrenAboard) deleted}
                     cu.wakeAll()
                 childrenUnload.release()
             else:
                 childrenUnload.acquire()
-                    <font color="#FF0000">
-                    (while childrenAboard > 1:)
-                        (cu.wait()) deleted
-                    </font>
+                    {(while childrenAboard > 1:)
+                        (cu.wait()) deleted}
                     childRideToDest()
-                    <font color="#FF0000">
-                    (decrease childrenOnSource) deleted
-                    </font>
+                    {(decrease childrenOnSource) deleted}
                     childDriveToSource()
-                    <font color="#FF0000">
-                    (increase childrenOnSource) deleted
-                    </font>
-                    <font color="#FF0000">
-                    childrenAboard -= 2
-                    </font>
+                    {(increase childrenOnSource) deleted}
+                    {childrenAboard -= 2}
                 childrenUnload.release()
     return
 ```
