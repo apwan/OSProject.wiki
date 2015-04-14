@@ -124,13 +124,12 @@ Use heap to maintain the priority queue, to quickly insert and remove.
   waitUtil:
     diable timer interrupt # Tips from tutor 
     put (thread, waitTime) in the heap;
-    thread.yield() # Tutor ask why we don't sleep on conditional variable here
+    thread.sleep() # Tutor ask why we don't sleep on conditional variable here
     enable timer interrupt # Tips from tutor
 
   timerInerrupt:
     # Do we need to disable interrupt?
-    currentThread.yield()
-    while(heap top's waitTime > currentTime)
+    while(heap is not empty and heap top's waitTime < currentTime)
       thread=heap.pop()
       thread.ready()
 ```
@@ -173,23 +172,26 @@ This task is similar to the producer-consumer model. The sender will wait upon r
 
   Send(message):
     lock.acquire();
-      while(buffer != null)
+      while(buffer != null && no receiver)
+        receive.signalAll();
         send.await();
       buffer = message;
-      receive.signal(); # Wake at most one Receiver 
-      send.await(); # wait until recevier got the message, using semaphore seems better
+      receive.signalAll(); # Wake at most one Receiver 
     lock.release();
     # Let receiver to wake sender?
 
   Receive():
     lock.acquire();
-      if(buffer == null)
-        send.signal();
+      receiverCnt += 1;
       while(buffer == null)
+        send.signalAll();
         receive.await();
       tmp=buffer;
       buffer=null;
-      send.signalAll(); #wake the new sender and the previous sender
+      send.signalAll(); # wake the new sender and the previous sender
+      receiverCnt -= 1;
+      receive.signalAll(); # make recevierCnt > 0
+      send.signalAll(); # wake sender for next communication
     lock.release();
     return tmp;
 ```
