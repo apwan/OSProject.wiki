@@ -284,64 +284,86 @@ corresponding condition variable bd, cu
 
 Parent:
     start adults and children
-    wait(0)
+    yield()
     while adultsOnSource + childrenOnSource > 0:
-        wait()
+        yield()
     return
 
 Adult:
     increase adultsOnSource
+    <font color="#FF0000">yield()</font>
     while self on source:
         boarding.acquire()
             while childrenAboard > 0 or childrenOnSource > 1 or boat at dest:
-                bd.wait()
+                bd.sleep()
             decrease adultsOnSource
             adultToDest()
-            bd.signal()
+            bd.wakeAll()
         boarding.release()
     return
 
 Child:
     increase childrenOnSource
+    <font color="#FF0000">yield()</font>
     while true:
+        <font color="#FF0000">isDriver = 1</font>
         while self on dest:
             boarding.acquire()
-                while childrenAboard > 0 or adultsOnSource == 0 or boat at source:
-                    bd.wait()
+                while childrenAboard > 0 or boat at source:
+                    bd.sleep()
                 childDriveToSource()
                 increase childrenOnSource
-                bd.signal()
+                bd.wakeAll()
             boarding.release()
         while self on source:
             boarding.acquire()
+                <font color="#FF0000">
+                while childrenAboard == 2 or boat at dest:
+                    bd.sleep()
+                </font>
                 increase childrenAboard
                 isDriver = 1
-                while childrenAboard == 1 and adultOnSource > 0:
-                    if childrenOnSource == 1:
+                <font color="#FF0000">
+                while isDriver == 1 and childrenAboard == 1 and childOnSource + adultOnSource > 0 or boat at dest:
+                    if childrenOnSource == 1 or boat at dest:
                         decrease childrenAboard
-                        bd.wait()
+                        bd.sleep()
                         increase childrenAboard
                     else:
                         isDriver = 0
-                        bd.wait()
-                bd.signal()
+                        bd.wakeAll()
+                        bd.sleep()
+                if childrenOnSource == 1 and isDriver == 1:
+                    decrease childrenAboard
+                </font>
+                bd.wakeAll()
             boarding.release()
             if isDriver == 1:
                 childrenUnload.acquire()
                     childDriveToDest()
                     decrease childrenOnSource
-                    decrease childrenAboard
-                    cu.signal()
+                    <font color="#FF0000">
+                    (decrease childrenAboard) deleted
+                    </font>
+                    cu.wakeAll()
                 childrenUnload.release()
             else:
                 childrenUnload.acquire()
-                    while childrenAboard > 1:
-                        cu.wait()
+                    <font color="#FF0000">
+                    (while childrenAboard > 1:)
+                        (cu.wait()) deleted
+                    </font>
                     childRideToDest()
-                    decrease childrenOnSource
+                    <font color="#FF0000">
+                    (decrease childrenOnSource) deleted
+                    </font>
                     childDriveToSource()
-                    increase childrenOnSource
-                    decrease childrenAboard
+                    <font color="#FF0000">
+                    (increase childrenOnSource) deleted
+                    </font>
+                    <font color="#FF0000">
+                    childrenAboard -= 2
+                    </font>
                 childrenUnload.release()
     return
 ```
