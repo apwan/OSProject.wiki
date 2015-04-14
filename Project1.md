@@ -273,7 +273,7 @@ also, when there's only one children, it should yield to adults for boarding.
 
 ###Pseudocode
 
-Peudocode comes as below (for convenience, assume that all the operations done to integer variables are atomic):
+Peudocode comes as below (for convenience, assume that all the operations done to integer variables are atomic, modified blocks has been included in braces):
 ```
 #Shared variables:
 
@@ -291,7 +291,7 @@ Parent:
 
 Adult:
     increase adultsOnSource
-    <font color="#FF0000">yield()</font>
+    {yield()}
     while self on source:
         boarding.acquire()
             while childrenAboard > 0 or childrenOnSource > 1 or boat at dest:
