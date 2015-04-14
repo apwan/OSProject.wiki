@@ -169,7 +169,6 @@ This task is similar to the producer-consumer model. The sender will wait upon r
 ```
   Lock lock;
   Condition Variable sendCV(lock),receiveCV(lock)
-  Semaphore waitRecevier
   Word buffer;
 
   Send(message):
@@ -178,7 +177,7 @@ This task is similar to the producer-consumer model. The sender will wait upon r
         send.await();
       buffer = message;
       receive.signal(); # Wake at most one Receiver 
-      waitReceiver.P(); # Waiting Receiver
+      send.await(); # wait until recevier got the message, using semaphore seems better
     lock.release();
     # Let receiver to wake sender?
 
@@ -190,8 +189,7 @@ This task is similar to the producer-consumer model. The sender will wait upon r
         receive.await();
       tmp=buffer;
       buffer=null;
-      waitReceiver.V(); # Tell sender I got the message 
-      send.signal();
+      send.signalAll(); #wake the new sender and the previous sender
     lock.release();
     return tmp;
 ```
