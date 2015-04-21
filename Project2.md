@@ -41,8 +41,140 @@ creat, open, read, write, close, and unlink, documented in syscall.h.
 
 ### Solution
 
+handleSyscall(int syscall, int a0, int a1, int a2, int a3) in UserProcess.java
+```
+  #Convert a0, a1, a2, a3 to physical address
+  argv[0] = this.readVirtualMemory(a0)
+  argv[1] = this.readVirtualMemory(a1)
+  argv[2] = this.readVirtualMemory(a2)
+  argv[3] = this.readVirtualMemory(a3)
+  switch (syscall)
+    case syscall****:
+      return handle****();
+    default:
+      Lib.debug(dbgProcess, "Unknown syscall " + syscall);
+      Lib.assertNotReached("Unknown system call!");    
+  return 0;  
+```
+
+handleHalt() in UserProcess.java
+```
+  process = UserKernal.currentProcess();
+  if process is first process (root process)
+    Machine.halt()
+  else
+    return -1;
+```
+
+handleCreat(filename) in UserProcess.java
+```
+  fd = -1
+  for i in 0..15
+    if files[i] == null
+      fd = i
+      break
+  if fd == -1 
+    # No empty slot
+    return -1;
+
+  # file name checked by file system
+  # Create file, clean the file if it exists (set file length to 0)
+  files[fd] = filesystem.open(name, true)
+  if files[fd] == null 
+    # filename is invaild or
+    # Too much file opened
+    return -1
+
+  # Handle file descriptor
+  pos[fd] = 0;
+
+  return fd;
+```
+
+handleOpen(filename) in UserProcess.java
+```
+  fd = -1
+  for i in 0..15
+    if files[i] == null
+      fd = i
+      break
+  if fd == -1 
+    # No empty slot
+    return -1;
+  
+  # file name checked by file system
+  files[fd] = filesystem.open(name, false)
+  if files[fd] == null 
+    # filename is invaild or 
+    # Too much file opened or
+    # File not exist
+    return -1
+
+  # Handle file descriptor
+  pos[fd] = 0;
+
+  return fd;
+```
+
+handleRead(fileDescriptor, buffer, count) in UserProcess.java
+```
+  # Get file current position
+  f = files[fileDescriptor]
+  p = pos[fileDescriptor]
+
+  # invalid file descriptor
+  if f == null
+    return -1
+  # p seems always valid, p is internal state
+
+  len = f.read(p,buffer,0,count)
+  if len > 0
+    pos[fileDescriptor] += len
+  return len
+```
+
+handleWrite(fileDescriptor, buffer, count) in UserProcess.java
+```
+  # Get file current position
+  f = files[fileDescriptor]
+  p = pos[fileDescriptor]
+  
+  # invalid file descriptor
+  if f == null
+    return -1
+  # p seems always valid, p is internal state
+
+  len = f.write(p,buffer,0,count)
+  if len > 0
+    pos[fileDescriptor] += len
+  return len
+```
+
+handleClose(fileDescriptor) in UserProcess.java
+```
+```
+
+
+int unlink(char *name);
+
+UserProcess() in UserProcess.java
+```
+  create file array files[0..15]
+  files[0] = UserKernel.console.openForReading()
+  files[1] = UserKernel.console.openForWriting()
+  files[2..15] = null
+  create file position array pos[0..15]
+  pos[0..15] = 0
+  # how about stdin and stdout?
+
+  *** Original Code ***
+```
 
 ### Test Case
+  1. disk full
+  2. no string to read
+  3. invalid file descriptor, (hard code, > 16)
+  4. read an write on same file? (use open, not creat to get fd)
 
 ==================================================================================
 ## TASK II: Multiprogramming
