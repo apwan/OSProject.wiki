@@ -510,7 +510,7 @@ To handle exec syscall, we
   2. Read the file name and arguments from memory via translation;
   3. Call UserProcess.execute to get it running
   4. If succeeded, insert the id of the new process to the children pool of current process;
-  5. Otherwise return 1 indicating an error.
+  5. Otherwise return -1 indicating an error.
 ```
 private int handleExec(int fileAddr, int argc, int argv):
 
@@ -526,11 +526,11 @@ private int handleExec(int fileAddr, int argc, int argv):
     childrenPool.insert(newProcess.id)
     return 0
   else:
-    return 1
+    return -1
 ```
 To handle join syscall, we
   1. Get the current thread;
-  2. If the process to join is not a child of current process, declare an illegal syscall, kill current process and return 1;
+  2. If the process to join is not a child of current process, declare an illegal syscall, kill current process and return -1;
   3. Otherwise, get the process to join, insert the address to place return value and current thread to joining pool of the process to join;
   4. Sleep current thread.
 ```
@@ -540,7 +540,7 @@ private int handleJoin(int id, int statusAddr):
 
   if id not in childrenPool:
     handleExit(1)
-    return 1
+    return -1
 
   UserProcess joining = taskPool[id]
   joining.joiningPool.insert((statusAddr, thread))
