@@ -334,7 +334,14 @@ exec, join, and exit
 
 ### Solution
 We mainly modify UserProcess.java.
-Add variables in UserProcess:
+Add variables in UserProcess.
+  1. taskCounter: A counter of total number of process ever runned;
+  2. taskPool: A hash table that maps process id of each existing task to its UserProcess object;
+  3. id: Obviously, the process id;
+  4. parent: Parent process, null if no parent;
+  5. childrenPool: Stores id's of children of the process;
+  6. threadPool: Stores threads within the process;
+  7. joiningPool: Stores threads waiting for current process to join, maps statusAddr to the thread joining to.
 ```
   public static int taskCounter
   public static map<int, UserProcess> taskPool
@@ -343,7 +350,7 @@ Add variables in UserProcess:
   private UserProcess parent
   private set<int> childrenPool
   private set<KThread> threadPool
-  private map<int, KThread> joiningPool # maps statusAddr to the thread joining to
+  private map<int, KThread> joiningPool
 ```
 Following modifications are all done in class UserProcess. In public UserProcess(), add:
 ```
@@ -440,8 +447,10 @@ To handle join syscall, we
 
     return 0
 ```
+
 ### Test Case
   1. Put some statement after exit(0), make sure exit(0) function normally.
+
 ==================================================================================
 ## TASK IV: Lottery Scheduler
 
