@@ -318,7 +318,7 @@ make it work for multiple user processes
       }
 
       ```
-      - implement method `allocateFreePage()` and `recoverFreePage(int)` for UserProcess. The interrupt should be disabled when allocating free pages:
+      - implement method `allocateFreePage()` and `releaseFreePage(int)` for UserProcess. The interrupt should be disabled when allocating free pages:
       ```
       allocateFreePage(){
         returnPage = -1
@@ -328,7 +328,8 @@ make it work for multiple user processes
         restore interrupt
         return returnPage
       }
-      recoverFreePage(int pn){
+
+      releaseFreePage(int pn){
         // may need to check argument
         disable interrupt
         add pn to the list of free pages
@@ -343,26 +344,66 @@ make it work for multiple user processes
       ```
       readVirtualMemory(vaddr){
         get vpn (virtual page number) from vaddr
-        if vpn is invalid, return -1
-        get ppn (physical page number) from pageTable[vpn]
+        entry = pageTable[vpn]
+        if entry is invalid, return -1
+        get ppn (physical page number) from entry
         paddr = ppn * pageSize + offset of vaddr
         if paddr exceed memory length, return 0
-        copy to data buffer starting from paddr by specified length
+        copy to data buffer starting from paddr
+        mark entry as used
         return actual copy length
       }
 
       writeVirtualMemory(vaddr){
         get vpn from vaddr
-        if vpn is invalid, return -1
-        get ppn from pageTable[vpn]
+        entry = pageTable[vpn]
+        if entry is invalid or read-only, return -1
+        get ppn from entry
         paddr = ppn * pageSize + offset of vaddr
-        
+        copy from data buffer to memory starting from paddr
+        mark entry as used and dirty
+        return actual copy length
+      }
+
+      ```
+      - modify `load`, `loadSections` and `unloadSections` for allocating pages:
+      ```
+      load(){
+        ... (calculate the number of pages needed)
+        ...
+        create new pageTable
+        for(int i=0;i<number of pages;++i){
+          pageTable[i] = TLE that map i to new allocated page
+        }
+        ... (load sections)
+      }
+      ```
+
+      ```
+      loadSections(){
+        ...
+        for any section in program{
+          startPos = first virtual page number of section
+          for(int i=0;i<section.length;++i){
+            entry = pageTable[startPos+i]
+            endtry.readOnly = section.readOnly
+            load entry.ppn to the section at position i
+          }
+        }
+      }
+      ```
+
+      ```
+      unloadSections(){
+        close program
+        release all pages in pageTable
+        clear pageTable
       }
 
       ```
 ### Questions:
   1. Are we allowed to disable interrupt? Or just allowed to use semaphore/condition vars?
-  2. It seems no need to synchronize when recovering free pages since no other process can access that page. Is that right?
+  2. It seems no need to synchronize when release pages since no other process can access that page. Is that right?
 
 ### Test Case:
 
