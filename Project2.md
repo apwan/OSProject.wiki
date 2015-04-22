@@ -333,7 +333,91 @@ exec, join, and exit
   Kernel.kernel.terminate(). (cannot use halt())
 
 ### Solution
+'''
+in class UserProcess:
 
+  public static int taskCounter
+  public static map<int, UserProcess> taskPool
+
+  private int id
+  private UserProcess parent
+  private set<int> childrenPool
+  private set<KThread> threadPool
+  private map<int, KThread> joiningPool # maps statusAddr to the thread joining to
+
+  in public UserProcess(), add:
+
+    id = ++taskCounter
+    parent = null
+    childrenPool = new set<int>()
+    threadPool = new set<KThread>()
+    joiningPool = new map<int, KThread>()
+
+  in public boolean execute(String name, String[] args) modify: # will be used when implementing fork
+
+    replace: new UThread(this).setName(name).fork()
+    with: threadPool.insert((KThread)(new UThread(this).setName(name).fork()))
+
+  void public setParent(UserProcess process):
+    parent = process
+
+  private int handleExit(int status):
+
+    for file in filePool:
+      if file not closed:
+        file.close()
+
+    for (addr, thread) in joiningPool:
+      writeInt(addr, status)
+      thread.ready()
+
+    for thread in threadPool:
+      thread.finish()
+
+    unloadSections()
+    closeFiles() # written in another task
+
+    parent.childrenPool.remove(id)
+    taskPool.remove(id)
+
+    if taskPool.size() == 0:
+      Kernel.kernel.terminate()
+
+    return 0
+
+  private int handleExec(int fileAddr, int argc, int argv):
+
+    newProcess = newUserProcess()
+    newProcess.setParent(this)
+
+    String name = readString(fileAddr)
+    String[] args = readParameters(argc, argv)
+
+    int flag = (int)(newProcess.execute(name, args))
+
+    if flag:
+
+      childrenPool.insert(newProcess.id)
+      return 0
+
+    else:
+
+      reutrn 1
+
+  private int handleJoin(int id, int statusAddr):
+
+    thread = KThread.currentThread
+
+    if id not in ((UThread)thread).process.childrenPool:
+      handleExit(1)
+      return 1
+
+    KThread joining = taskPool[id]
+    joining.joiningPool.insert((statusAddr, thread))
+    thread.sleep()
+
+    return 0
+'''
 ### Test Case
   1. Put some statement after exit(0), make sure exit(0) function normally.
 ==================================================================================
@@ -356,4 +440,3 @@ extends PriorityScheduler;  must do priority donation.
   9. The minimum individual priority is 1.
 
 ### Test Case
-
