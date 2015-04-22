@@ -378,7 +378,7 @@ void public setParent(UserProcess process):
 To handle exit syscall, we
   1. Wake up all the threads waiting for the exiting process;
   2. Finish all its threads;
-  3. Free all its resources;
+  3. Free all its resources; (Close all file)
   4. Remove its id from its parent's children pool and the global task pool;
   5. Shut the machine down if it is the last process running.
 ```
@@ -392,7 +392,9 @@ private int handleExit(int status):
     thread.finish()
 
   unloadSections()
-  closeFiles() # written in another task
+  # Close all file
+  for i in 0..15:
+    handleClose(i)
 
   parent.childrenPool.remove(id)
   taskPool.remove(id)
