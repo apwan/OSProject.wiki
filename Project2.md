@@ -408,7 +408,7 @@ make it work for multiple user processes
 
       ```
 ### Questions:
-  1. Are we allowed to disable interrupt? Or just allowed to use semaphore/condition vars?
+  1. Are we allowed to disable interrupt? Or just allowed to use semaphore/condition variables?
   2. It seems no need to synchronize when release pages since no other process can access that page. Is that right?
 
 ### Test Case:
@@ -654,15 +654,13 @@ getEffectivePriority()
 ```
 
 protected class ThreadState is same as that one in priority scheduler. 
+	
+### Question
+  1. Should we set the lottery of the transferred process to zero?
+=======
 ### Test Case
 	1. Priority Inversion
 	2. Big slow low-priority process blocking the resource needed by bursty, higher priority process, causing live lock. The system should eventually give more time slice to slow process.
 	3. In above case, with priority donation there should not be live lock at all.
 	4. Stress test: creating 10000 processes, with donation in chain, causing total lottery count to n^2.
 	5. Accuracy test: create 10000 process half with priority 2 and half with priority 1, each only increment a counter on disk (causing block); calculate statistics after some time, check average and variance of wake-up count of two classes.
-	
-### Question
-  1. Should we set the lottery of the transfered process to zero?
-=======
-### Test Case
-
