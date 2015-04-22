@@ -333,7 +333,8 @@ exec, join, and exit
   Kernel.kernel.terminate(). (cannot use halt())
 
 ### Solution
-We mainly modify UserProcess.java.
+We mainly modify UserProcess.java. Following modifications are all done in class UserProcess.
+
 Add variables in UserProcess.
   1. taskCounter: A counter of total number of process ever runned;
   2. taskPool: A hash table that maps process id of each existing task to its UserProcess object;
@@ -352,7 +353,7 @@ private set<int> childrenPool
 private set<KThread> threadPool
 private map<int, KThread> joiningPool
 ```
-Following modifications are all done in class UserProcess. In public UserProcess(), add:
+In public UserProcess(), add:
 ```
 id = ++taskCounter
 parent = null
