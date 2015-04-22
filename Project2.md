@@ -432,6 +432,8 @@ exec, join, and exit
   Kernel.kernel.terminate(). (cannot use halt())
 
 ### Solution
+
+
 We mainly modify UserProcess.java. Following modifications are all done in class UserProcess.
 
 Add variables in UserProcess.
@@ -460,15 +462,21 @@ childrenPool = new set<int>()
 threadPool = new set<KThread>()
 joiningPool = new map<int, KThread>()
 ```
+We modify function execute such that when a new thread is forked, it is immediately inserted into the thread pool.
+
 In public boolean execute(String name, String[] args), replace:
 ```
 new UThread(this).setName(name).fork()
 ```
 with:
 ```
-threadPool.insert((KThread)(new UThread(this).setName(name).fork()))
+UThread thread = new UThread(this).setName(name)
+threadPool.insert((KThread)thread)
+thread.fork()
 ```
 The above part of modification will also be used when implementng fork().
+
+To set parent field of a process, we need a function setParent.
 
 Add function:
 ```
