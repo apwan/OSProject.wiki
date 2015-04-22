@@ -410,22 +410,19 @@ make it work for multiple user processes
 exec, join, and exit. (We will also implement `rand()` for user program to test)
 
 ### Requirement
-  1. Use readVirtualMemory and readVirtualMemoryString to transfer memory between the kernel and the user process.
-  2. Bullet-proof syscall.
-  3. The parent and child do not directly share memory or file descriptors.
-  4. Only a process's parent can join to it, not grandparent.
-  5. The process ID should be a globally unique positive integer.
-  6. Maintain a static counter which indicates the next process ID to assign.
-  7. Assume that the process ID counter will not overflow.
-  8. When a process calls exit(), it terminated and clean up any state associated
-  with it (i.e. free up memory, close open files, etc)
-  9. Don't forget to call exit(), for the process exits abnormally.
-  10. The exit status of the exiting process should be transferred to the
-  parent, in case the parent calls the join system call.
-  11. The exit status of a process that exits abnormally is up to you.
-  12. Parent can join even child process exit abnormally.
-  13. The last process to call exit() should cause the machine to halt by calling
-  Kernel.kernel.terminate(). (cannot use halt())
+	1. Use readVirtualMemory and readVirtualMemoryString to pass data between kernel and user process
+	1. Bulletproof
+	1. A process should have a global unique ID; allow checking next ID to assign
+	1. Fork/join
+		1. Parent and Children should not directly share memory or fd
+		1. Only parent can join children; not grandparent
+		1. Parent can join even children exit abnormally
+	1. Exit
+		1. Upon exit, system do housekeeping (cleanup memory, close fd, etc)
+		1. Exception also cause exit
+		1. The exit code should pass to join() call
+		1. Abnormal exit code is <0
+		1. The last exit calls Kernel.kernel.terminate() to halt the machine
 
 ### Solution
 
