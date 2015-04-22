@@ -343,36 +343,36 @@ Add variables in UserProcess.
   6. threadPool: Stores threads within the process;
   7. joiningPool: Stores threads waiting for current process to join, maps statusAddr to the thread joining to.
 ```
-  public static int taskCounter
-  public static map<int, UserProcess> taskPool
+public static int taskCounter
+public static map<int, UserProcess> taskPool
 
-  private int id
-  private UserProcess parent
-  private set<int> childrenPool
-  private set<KThread> threadPool
-  private map<int, KThread> joiningPool
+private int id
+private UserProcess parent
+private set<int> childrenPool
+private set<KThread> threadPool
+private map<int, KThread> joiningPool
 ```
 Following modifications are all done in class UserProcess. In public UserProcess(), add:
 ```
-    id = ++taskCounter
-    parent = null
-    childrenPool = new set<int>()
-    threadPool = new set<KThread>()
-    joiningPool = new map<int, KThread>()
+id = ++taskCounter
+parent = null
+childrenPool = new set<int>()
+threadPool = new set<KThread>()
+joiningPool = new map<int, KThread>()
 ```
 In public boolean execute(String name, String[] args), replace:
 ```
-    new UThread(this).setName(name).fork()
+new UThread(this).setName(name).fork()
 ```
 with:
 ```
-    threadPool.insert((KThread)(new UThread(this).setName(name).fork()))
+threadPool.insert((KThread)(new UThread(this).setName(name).fork()))
 ```
 The above part of modification will also be used when implementng fork().
 Add function:
 ```
-  void public setParent(UserProcess process):
-    parent = process
+void public setParent(UserProcess process):
+  parent = process
 ```
 To handle exit syscall, we
   1. Wake up all the threads waiting for the exiting process;
@@ -381,25 +381,25 @@ To handle exit syscall, we
   4. Remove its id from its parent's children pool and the global task pool;
   5. Shut the machine down if it is the last process running.
 ```
-  private int handleExit(int status):
+private int handleExit(int status):
 
-    for (addr, thread) in joiningPool:
-      writeInt(addr, status)
-      thread.ready()
+  for (addr, thread) in joiningPool:
+    writeInt(addr, status)
+    thread.ready()
 
-    for thread in threadPool:
-      thread.finish()
+  for thread in threadPool:
+    thread.finish()
 
-    unloadSections()
-    closeFiles() # written in another task
+  unloadSections()
+  closeFiles() # written in another task
 
-    parent.childrenPool.remove(id)
-    taskPool.remove(id)
+  parent.childrenPool.remove(id)
+  taskPool.remove(id)
 
-    if taskPool.size() == 0:
-      Kernel.kernel.terminate()
+  if taskPool.size() == 0:
+    Kernel.kernel.terminate()
 
-    return 0
+  return 0
 ```
 To handle exec syscall, we
   1. Create a new process of the correct class and set its parent to be the current process;
@@ -408,24 +408,24 @@ To handle exec syscall, we
   4. If succeeded, insert the id of the new process to the children pool of current process;
   5. Otherwise return 1 indicating an error.
 ```
-  private int handleExec(int fileAddr, int argc, int argv):
+private int handleExec(int fileAddr, int argc, int argv):
 
-    newProcess = newUserProcess()
-    newProcess.setParent(this)
+  newProcess = newUserProcess()
+  newProcess.setParent(this)
 
-    String name = readString(fileAddr)
-    String[] args = readParameters(argc, argv)
+  String name = readString(fileAddr)
+  String[] args = readParameters(argc, argv)
 
-    int flag = (int)(newProcess.execute(name, args))
+  int flag = (int)(newProcess.execute(name, args))
 
-    if flag:
+  if flag:
 
-      childrenPool.insert(newProcess.id)
-      return 0
+    childrenPool.insert(newProcess.id)
+    return 0
 
-    else:
+  else:
 
-      reutrn 1
+    reutrn 1
 ```
 To handle join syscall, we
   1. Get the current thread;
@@ -433,19 +433,19 @@ To handle join syscall, we
   3. Otherwise, get the process to join, insert the address to place return value and current thread to joining pool of the process to join;
   4. Sleep current thread.
 ```
-  private int handleJoin(int id, int statusAddr):
+private int handleJoin(int id, int statusAddr):
 
-    thread = KThread.currentThread
+  thread = KThread.currentThread
 
-    if id not in childrenPool:
-      handleExit(1)
-      return 1
+  if id not in childrenPool:
+    handleExit(1)
+    return 1
 
-    UserProcess joining = taskPool[id]
-    joining.joiningPool.insert((statusAddr, thread))
-    thread.sleep()
+  UserProcess joining = taskPool[id]
+  joining.joiningPool.insert((statusAddr, thread))
+  thread.sleep()
 
-    return 0
+  return 0
 ```
 
 ### Test Case
