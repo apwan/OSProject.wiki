@@ -416,7 +416,7 @@ make it work for multiple user processes
 ## TASK III: System Calls
 
 ### Description
-exec, join, and exit
+exec, join, and exit. (We will also implement `rand()` for user program to test)
 
 ### Requirement
   1. Use readVirtualMemory and readVirtualMemoryString to transfer memory between the kernel and the user process.
@@ -568,7 +568,7 @@ private int handleJoin(int id, int statusAddr):
   4. fork() then exit parent; children should run normally.
   5. fork and join forming a chain; after 1000 level, the final children exit(), then the greatest parent should exit normally, at last.
   6. A children is joined and then caused exception; parent should continue normally.
-  2. Run multiple processes. Let them call exit(0) and check whether the machine terminates after the last process exits.
+  2. Run multiple processes. Let them call exit(0) in random order and check whether the machine terminates after the last process exits.
   3. Basic join cases. Let A legal join happen when there are two or more processes running.
   4. Multiple thread cases. Let one or more of the threads of the parent process join the child. Will be done after fork() implemented.
   5. Let a thread join a process that is not its child. Check whether it is correctly handled, i.e., the joining process gets killed.
