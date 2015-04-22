@@ -471,4 +471,67 @@ extends PriorityScheduler;  must do priority donation.
   8. The maximum individual priority is now also Integer.MAX_VALUE.
   9. The minimum individual priority is 1.
 
+### solution
+
+#### New Constant
+  1. lotteryLimit = Integer.MAX_INTEGER
+  2. sum of lottery
+
+#### Override Constant
+  1. priorityMinimum = 1
+  2. priorityMaximum = Integer.MAX_INTEGER
+
+#### Override Method
+
+  1. Change all method using PriorityQueue to LotteryQueue
+
+increasePriority()
+```
+  if sum of lottery < lotteryLimit
+    return super()
+  else
+    return false
+```
+
+setPriority(thread, priority)
+```
+  if sum of lottery > lotteryLimit - priority
+    super(thread, lotteryLimit - lottery)
+  else
+    super(thread, priority)
+```
+
+pickNextThread()
+```
+  ticket = random(1, sum of lottery) # Include boundary
+  it = waitQueue.iterator();
+  next = it.next();
+  while(ticket > 0){
+    thread = it.next();
+    ticket -= thread.getThreadState(next).getEffectivePriority();
+  }
+  return thread;
+```
+
+#### ThreadQueue
+protected class LotteryQueue extends PriorityQueue
+getEffectivePriority()
+```
+  if (transferPriority == false) {
+    return currentPriority;
+  }
+  if (dirty) {
+      effective = currentPriority; 
+      for ( it = waitQueue.iterator(); it.hasNext();)
+          effective += it.next().getEffectivePriority()
+      dirty = false;
+  }
+
+  return effective;
+```
+
+protected class ThreadState is same as that one in priority scheduler. 
 ### Test Case
+
+### Question
+  1. Should we set the lottery of the transfered process to zero?
