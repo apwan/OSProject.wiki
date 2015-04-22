@@ -5,36 +5,31 @@
 <p> Due on April 22, 2015 </p>
 </div>
 
-==================================================================================
+
 ## TASK I: File System
 
 ### Description
 creat, open, read, write, close, and unlink, documented in syscall.h.
 
 ### Requirement
-  2. Kill users' arguments passed to kernal. Prevent corruption of internal
-  kernal state.
-  3. Prevent users' programs causing the Processor to throw an exception, the
+  1. Check users' arguments passed to kernel
+  2. Prevent users' programs causing the Processor to throw an exception, the
   process will be killed cleanly and its resources freed
-  4. Only the root (first) process can involved halt().
-  5. Use UserProcess.readVirtualMemory and UserProcess.writeVirtualMemory to
+  3. Only the root (first) process can involved halt().
+  4. Use UserProcess.readVirtualMemory and UserProcess.writeVirtualMemory to
   transfer memory between the user process and the kernel.
-  6. Strings in virtual address space are null-terminated. The maximum length
+  5. Strings in virtual address space are null-terminated. The maximum length
   of for strings passed as arguments to system calls is 256 bytes.
-  7. System call return -1 for error or values documented in test/syscall.h
-  8. Processes start with file descriptors 0 and 1 must refer to standard input
-  and standard output. Use UserKernel.console.openForReading() and
-  UserKernel.console.openForWriting()
-  9. Standard Input and Standard Output can be closed.
-  10. Examine carefully the specifications for FileSystem and StubFileSystem in
-  order to determine what functionality you should provide in your syscalls, and
-  what is handled by the file system
-  11. Do NOT implement any file locking.
-  12. Signal Error when ThreadedKernel.fileSystem.open() returns a null OpenFile.
-  13. Support 16 concurrently open files per process, including stdin and stdout.
-  14. Each file that a process has opened should have a unique file descriptor
+  6. System call return -1 for error or values documented in test/syscall.h
+  7. Processes start with file descriptors 0 and 1 must refer to standard input
+  and standard output.
+  8. Standard Input and Standard Output can be closed.
+  9. Do NOT implement any file locking.
+  10. Signal Error when ThreadedKernel.fileSystem.open() returns a null OpenFile.
+  11. Support 16 concurrently open files per process, including stdin and stdout.
+  12. Each file that a process has opened should have a unique file descriptor
   (see syscall.h for details)
-  15. File descriptor can be reused if the file associated with it is closed,
+  13. File descriptor can be reused if the file associated with it is closed,
   and that different processes can use the same file descriptor (i.e. integer)
   to refer to different files.
 
@@ -251,6 +246,12 @@ handleUnlink(a0) in UserProcess.java
   2. no string to read
   3. invalid file descriptor, (hard code, > 16)
   4. read an write on same file? (use open, not creat to get fd)
+  5. Cyclic reuse of disk; shall not full if file is unlinked properly. 100000*16 file creat/unlink.
+  6. Cyclic reuse of fd; 1000*16 open/close fd pair, write should not write to wrong file.
+  7. Different program opens different files; 1000*16 concurrent opening
+  8. Write after close should cause exit(); unclosed handle should be closed after exit() or exception.
+  9. Unlink the file while another process opened and is reading the file.
+
 
 ### Questions
   1. Do processes share the same stdin and stdout with parent?
@@ -259,7 +260,7 @@ handleUnlink(a0) in UserProcess.java
   4. If process A opened file F and then fork(). B is the children.
     Does B share the same file object of F? Will there be two file object of F?
 
-==================================================================================
+
 ## TASK II: Multiprogramming
 
 ### Description
@@ -402,12 +403,16 @@ make it work for multiple user processes
       ```
 
 ### Questions:
-  1. Are we allowed to disable interrupt? Or just allowed to use semaphore/condition vars?
+  1. Are we allowed to disable interrupt? Or just allowed to use semaphore/condition variables?
   2. It seems no need to synchronize when release pages since no other process can access that page. Is that right?
 
 ### Test Case:
+  1. Stress test the paging system: A=B={a_ij=i+j}, calculate C=A*B, A,B,C in M_N*N, N=2000.
+  2. Test paging overlap by starting 2 or 4 processes, each writing process ID into memory for 10000 times (with sleeping/yielding), then read out all content and check if any is corrupt.
+  3. Test paging swap in and swap out by starting 10000 processes, each has one page remembering process ID in memory, and check if memory corrupt. XOR the number to 1 every time to test if the page is saved correctly.
+  4. Test the maximum size of physical memory allocation not causing an error; check if the limit is stable every time; compare with actual design limit and see if it's consistent.
 
-==================================================================================
+
 ## TASK III: System Calls
 
 ### Description
@@ -432,6 +437,8 @@ exec, join, and exit
   Kernel.kernel.terminate(). (cannot use halt())
 
 ### Solution
+
+
 We mainly modify UserProcess.java. Following modifications are all done in class UserProcess.
 
 Add variables in UserProcess.
@@ -460,15 +467,21 @@ childrenPool = new set<int>()
 threadPool = new set<KThread>()
 joiningPool = new map<int, KThread>()
 ```
+We modify function execute such that when a new thread is forked, it is immediately inserted into the thread pool.
+
 In public boolean execute(String name, String[] args), replace:
 ```
 new UThread(this).setName(name).fork()
 ```
 with:
 ```
-threadPool.insert((KThread)(new UThread(this).setName(name).fork()))
+UThread thread = new UThread(this).setName(name)
+threadPool.insert((KThread)thread)
+thread.fork()
 ```
 The above part of modification will also be used when implementng fork().
+
+To set parent field of a process, we need a function setParent.
 
 Add function:
 ```
@@ -550,25 +563,36 @@ private int handleJoin(int id, int statusAddr):
 
 ### Test Case
   1. Put some statement after exit(0), make sure exit(0) function normally.
+  2. Joining a children twice.
+  3. exit(0) twice. Join a children who exit() twice
+  4. fork() then exit parent; children should run normally.
+  5. fork and join forming a chain; after 1000 level, the final children exit(), then the greatest parent should exit normally, at last.
+  6. A children is joined and then caused exception; parent should continue normally.
+  2. Run multiple processes. Let them call exit(0) and check whether the machine terminates after the last process exits.
+  3. Basic join cases. Let A legal join happen when there are two or more processes running.
+  4. Multiple thread cases. Let one or more of the threads of the parent process join the child. Will be done after fork() implemented.
+  5. Let a thread join a process that is not its child. Check whether it is correctly handled, i.e., the joining process gets killed.
+  6. Basic exec cases. Call exec on legal executable files and check whether it runs well and whether its parent is correctly set.
+  7. Call exec on files that do not exist. Check if the return value is correct.
+  8. Call exec on illegal files that do exist. Check if the return value is correct.
 
-==================================================================================
+
 ## TASK IV: Lottery Scheduler
 
 ### Description
 extends PriorityScheduler;  must do priority donation.
 
 ### Requirement
-  1. Extends PriorityScheduler.
-  2. The only major difference is the mechanism used to pick a thread from a queue: a lottery is held.
-  3. Waiting threads transfer tickets to threads they wait for.
-  4. The owner's ticket count is the sum of its own tickets and the tickets of all waiters.
-  5. Your solution should work even if there are billions of tickets in the system.
-  6. When LotteryScheduler.increasePriority() is called, the number of tickets held
+  1. Pick a thread which held the lottery.
+  2. Waiting threads transfer tickets to threads they wait for.
+  3. The owner's ticket count is the sum of its own tickets and the tickets of all waiters.
+  4. There can be billions of tickets in the system.
+  5. When LotteryScheduler.increasePriority() is called, the number of tickets held
   by a process should be incremented by one. Similarly, for decreasePriority(),
   the number should be decremented by one.
-  7. The total number of (real) tickets in the system is guaranteed not to exceed Integer.MAX_VALUE.
-  8. The maximum individual priority is now also Integer.MAX_VALUE.
-  9. The minimum individual priority is 1.
+  6. The total number of (real) tickets in the system is guaranteed not to exceed Integer.MAX_VALUE.
+  7. The maximum individual priority is now also Integer.MAX_VALUE.
+  8. The minimum individual priority is 1.
 
 ### solution
 
@@ -632,6 +656,11 @@ getEffectivePriority()
 protected class ThreadState is same as that one in priority scheduler.
 
 ### Question
-  1.Should we set the lottery of the transfered process to zero?
+  1. Should we set the lottery of the transferred process to zero?
 
 ### Test Case
+	1. Priority Inversion
+	2. Big slow low-priority process blocking the resource needed by bursty, higher priority process, causing live lock. The system should eventually give more time slice to slow process.
+	3. In above case, with priority donation there should not be live lock at all.
+	4. Stress test: creating 10000 processes, with donation in chain, causing total lottery count to n^2.
+	5. Accuracy test: create 10000 process half with priority 2 and half with priority 1, each only increment a counter on disk (causing block); calculate statistics after some time, check average and variance of wake-up count of two classes.
