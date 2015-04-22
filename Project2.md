@@ -41,7 +41,7 @@ Constant
   3. MAXFD = 16
 
 Class variable
-  1. fileRecords: array offilename -> (open count, calledUnlink)
+  1. fileRecords: hashMap, filename -> (open count, calledUnlink)
 
 FileDescriptor
   1. FileName
@@ -50,30 +50,19 @@ FileDescriptor
 
 UserProcess() in UserProcess.java
 ```
-  create FileDescriptor Object
+  ...
+  fds = new array of FileDescriptor Objects
   stdin = UserKernel.console.openForReading()
   stdout = UserKernel.console.openForWriting()
 
   # stdin and stdout have no file name and no file record
   fds[STDIN] = new FileDescriptor(null, stdin, null)
   fds[STDOUT] = new FileDescriptor(null, stdout, null)
+  ...
 
-  # set process id?
-
-  *** Original Code ***
 ```
 
-handleSyscall(int syscall, int a0, int a1, int a2, int a3) in UserProcess.java
-```
-  #Convert a0, a1, a2, a3 to physical address
-  switch (syscall)
-    case syscall****:
-      return handle****(***);
-    default:
-      Lib.debug(dbgProcess, "Unknown syscall " + syscall);
-      Lib.assertNotReached("Unknown system call!");
-  return 0;  
-```
+complete handleSyscall(int syscall, int a0, int a1, int a2, int a3) by implementing the following handler:
 
 handleHalt() in UserProcess.java
 ```
