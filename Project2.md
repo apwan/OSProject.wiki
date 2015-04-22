@@ -13,18 +13,18 @@ creat, open, read, write, close, and unlink, documented in syscall.h.
 
 ### Requirement
   1. Code can be placed in UserProcess.java
-  2. Kill users' arguments passed to kernal. Prevent corruption of internal 
+  2. Kill users' arguments passed to kernal. Prevent corruption of internal
   kernal state.
-  3. Prevent users' programs causing the Processor to throw an exception, the 
+  3. Prevent users' programs causing the Processor to throw an exception, the
   process will be killed cleanly and its resources freed
   4. Only the root (first) process can involved halt().
-  5. Use UserProcess.readVirtualMemory and UserProcess.writeVirtualMemory to 
+  5. Use UserProcess.readVirtualMemory and UserProcess.writeVirtualMemory to
   transfer memory between the user process and the kernel.
-  6. Strings in virtual address space are null-terminated. The maximum length 
-  of for strings passed as arguments to system calls is 256 bytes. 
+  6. Strings in virtual address space are null-terminated. The maximum length
+  of for strings passed as arguments to system calls is 256 bytes.
   7. System call return -1 for error or values documented in test/syscall.h
-  8. Processes start with file descriptors 0 and 1 must refer to standard input 
-  and standard output. Use UserKernel.console.openForReading() and 
+  8. Processes start with file descriptors 0 and 1 must refer to standard input
+  and standard output. Use UserKernel.console.openForReading() and
   UserKernel.console.openForWriting()
   9. Standard Input and Standard Output can be closed.
   10. Examine carefully the specifications for FileSystem and StubFileSystem in
@@ -33,10 +33,10 @@ creat, open, read, write, close, and unlink, documented in syscall.h.
   11. Do NOT implement any file locking.
   12. Signal Error when ThreadedKernel.fileSystem.open() returns a null OpenFile.
   13. Support 16 concurrently open files per process, including stdin and stdout.
-  14. Each file that a process has opened should have a unique file descriptor 
+  14. Each file that a process has opened should have a unique file descriptor
   (see syscall.h for details)
-  15. File descriptor can be reused if the file associated with it is closed, 
-  and that different processes can use the same file descriptor (i.e. integer) 
+  15. File descriptor can be reused if the file associated with it is closed,
+  and that different processes can use the same file descriptor (i.e. integer)
   to refer to different files.
 
 ### Solution
@@ -77,7 +77,7 @@ handleSyscall(int syscall, int a0, int a1, int a2, int a3) in UserProcess.java
       return handle****(***);
     default:
       Lib.debug(dbgProcess, "Unknown syscall " + syscall);
-      Lib.assertNotReached("Unknown system call!");    
+      Lib.assertNotReached("Unknown system call!");
   return 0;  
 ```
 
@@ -99,7 +99,7 @@ handleCreat(a0) in UserProcess.java
     if fds[i] == null
       fdn = i
       break
-  if fdn == -1 
+  if fdn == -1
     # No empty slot
     return -1;
 
@@ -111,7 +111,7 @@ handleCreat(a0) in UserProcess.java
   # file name checked by file system
   # Create file, clean the file if it exists (set file length to 0)
   file = filesystem.open(filename, true)
-  if file == null 
+  if file == null
     # filename is invaild or
     # Too much file opened
     return -1
@@ -119,7 +119,7 @@ handleCreat(a0) in UserProcess.java
   if record = null
     fileRecords[filename] = new FileRecord(1,false)
     record = fileRecords[filename]
-  else 
+  else
     record.count += 1
 
   fds[fdn] = new FileDescriptor(filename, file, record)
@@ -130,13 +130,13 @@ handleCreat(a0) in UserProcess.java
 handleOpen(a0) in UserProcess.java
 ```
   filename = get string from virtual address a0
-  
+
   fdn = -1
   for i in 0..15
     if fds[i] == null
       fdn = i
       break
-  if fdn == -1 
+  if fdn == -1
     # No empty slot
     return -1;
 
@@ -148,7 +148,7 @@ handleOpen(a0) in UserProcess.java
   # file name checked by file system
   # Create file, clean the file if it exists (set file length to 0)
   file = filesystem.open(filename, true)
-  if file == null 
+  if file == null
     # filename is invaild or
     # Too much file opened
     return -1
@@ -156,7 +156,7 @@ handleOpen(a0) in UserProcess.java
   if record = null
     fileRecords[filename] = new FileRecrd(1,false)
     record = fileRecords[filename]
-  else 
+  else
     record.count += 1
 
   fds[fdn] = new FileDescriptor(filename, file, record)
@@ -194,7 +194,7 @@ handleWrite(fileDescriptor, a1, count) in UserProcess.java
 
   # Get file current position
   file = fds[fileDescriptor].file
-  
+
   # invalid file descriptor
   if f == null
     return -1
@@ -212,7 +212,7 @@ handleClose(fileDescriptor) in UserProcess.java
     return -1
 
   fd = fds[fileDescriptor]
-  
+
   # invalid fd
   if fd == null
     return -1
@@ -236,12 +236,12 @@ handleClose(fileDescriptor) in UserProcess.java
 handleUnlink(a0) in UserProcess.java
 ```
   filename = get string from virtual address a0
-  
+
   record = fileRecords[filename]
   if record == null
     if !filesystem.remove(fd.name);
       return -1
-  else 
+  else
     record.calledUnlink = true
   return 0
 ```
@@ -257,7 +257,7 @@ handleUnlink(a0) in UserProcess.java
   1. Do processes share the same stdin and stdout with parent?
   2. Can different user process share the same file object in User Kernel?
   3. Is unlink blocking call?
-  4. If process A opened file F and then fork(). B is the children. 
+  4. If process A opened file F and then fork(). B is the children.
     Does B share the same file object of F? Will there be two file object of F?
 
 ==================================================================================
@@ -267,44 +267,102 @@ handleUnlink(a0) in UserProcess.java
 make it work for multiple user processes
 
 ### Requirement
-  
+
   1. Allocating the machine's physical memory so that different processes do not
   overlap in their memory usage.
 
-    1. User programs effectively have no dynamic memory allocation needs (and 
+    1. no need for dynamic memory allocation needs (and
     therefore, no heap).
-    2. Allocate a fixed number of pages for the processe's stack; 8 pages should 
+    2. Allocate a fixed number of pages for the process's stack; 8 pages should
     be sufficient.
-    3. Suggest maintaining a global linked list of free physical pages (perhaps 
-    as part of the UserKernel class).
-    4. Use synchronization where necessary when accessing the global linked list
+    3. a global linked list of free physical pages as part of the UserKernel class.
+    4. Use synchronization where necessary when accessing the global linked list:
+    disable interrupt when allocating free pages
     5. NOT acceptable to only allocate pages in a contiguous block
 
-  2. Make UserProcess.readVirtualMemory and UserProcess.writeVirtualMemory work 
-  with multiple user processes, which copy data between the kernel and the 
+  2. Make UserProcess.readVirtualMemory and UserProcess.writeVirtualMemory work
+  with multiple user processes, which copy data between the kernel and the
   user's virtual address space.
 
-    1. The physical memory of the MIPS machine is accessed through the method 
+    1. The physical memory of the MIPS machine is accessed through the method
     Machine.processor().getMemory().
-    2. The total number of physical pages is Machine.processor().getNumPhysPages(). 
-    3. Maintain the pageTable for each user process, which maps the user's 
-    virtual addresses to physical addresses. 
-    4. The TranslationEntry class represents a single virtual-to-physical page 
-    translation. 
-    5.  The field TranslationEntry.readOnly should be set to true if the page is 
-    coming from a COFF section which is marked as read-only. You can determine 
-    this using the method CoffSection.isReadOnly().  
+    2. The total number of physical pages is Machine.processor().getNumPhysPages().
+    3. Maintain the pageTable for each user process, which maps the user's
+    virtual addresses to physical addresses.
+    4. The TranslationEntry class represents a single virtual-to-physical page
+    translation.
+    5. The field TranslationEntry.readOnly should be set to true if the page is
+    coming from a COFF section which is marked as read-only. You can determine
+    this using the method CoffSection.isReadOnly(). 
     6. These methods must always return the number of bytes transferred (even if
-     that number is zero).  
-  
+     that number is zero). 
+
   3. Modify UserProcess.loadSections() so that it allocates the number of pages that it needs.
-    
-    1. Based on the size of the user program, using the allocation policy that you decided upon above. 
-    2. Set up the pageTable structure for the process so that the process is loaded into the correct physical memory pages. 
-    3. exec() should return an error, if the new user process cannot fit into physical memory. 
-    4. User threads (see the UThread class) already save and restore user machine state, as well as process state, on context switches. So, you are not responsible for these details. 
+
+    1. Based on the size of the user program, using the allocation policy that you decided upon above.
+    2. Set up the pageTable structure for the process so that the process is loaded into the correct physical memory pages.
+    3. exec() should return an error, if the new user process cannot fit into physical memory.
+    4. User threads (see the UThread class) already save and restore user machine state, as well as process state, on context switches. So, you are not responsible for these details.
 
 ### Solution
+
+  1. UserKernel class.
+      - use static LinkedList to hold free pages, initiallize all physical pages as free:
+      ```
+      initialize(){
+        ...
+        for(i=0;i<number of pysical pages;++i){
+          add i to free page list
+        }
+
+      }
+
+      ```
+      - implement method `allocateFreePage()` and `recoverFreePage(int)` for UserProcess. The interrupt should be disabled when allocating free pages:
+      ```
+      allocateFreePage(){
+        returnPage = -1
+        disable interrupt
+        if list of free pages not empty
+        returnPage = first page in the list
+        restore interrupt
+        return returnPage
+      }
+      recoverFreePage(int pn){
+        // may need to check argument
+        disable interrupt
+        add pn to the list of free pages
+        restore interrupt
+      }
+      ```
+
+  2. UserProcess class.
+      - use page table (array of TranslationEntry) for each user process
+      - read/write at virtual address instead of physical address,
+      use page table to implement `readVirtualMemory` and `writeVirtualMemory`:
+      ```
+      readVirtualMemory(vaddr){
+        get vpn (virtual page number) from vaddr
+        if vpn is invalid, return -1
+        get ppn (physical page number) from pageTable[vpn]
+        paddr = ppn * pageSize + offset of vaddr
+        if paddr exceed memory length, return 0
+        copy to data buffer starting from paddr by specified length
+        return actual copy length
+      }
+
+      writeVirtualMemory(vaddr){
+        get vpn from vaddr
+        if vpn is invalid, return -1
+        get ppn from pageTable[vpn]
+        paddr = ppn * pageSize + offset of vaddr
+        
+      }
+
+      ```
+### Questions:
+  1. Are we allowed to disable interrupt? Or just allowed to use semaphore/condition vars?
+  2. It seems no need to synchronize when recovering free pages since no other process can access that page. Is that right?
 
 ### Test Case:
 
@@ -321,15 +379,15 @@ exec, join, and exit
   4. Only a process's parent can join to it, not grandparent.
   5. The process ID should be a globally unique positive integer.
   6. Maintain a static counter which indicates the next process ID to assign.
-  7. Assume that the process ID counter will not overflow. 
-  8. When a process calls exit(), it terminated and clean up any state associated 
+  7. Assume that the process ID counter will not overflow.
+  8. When a process calls exit(), it terminated and clean up any state associated
   with it (i.e. free up memory, close open files, etc)
   9. Don't forget to call exit(), for the process exits abnormally.
-  10. The exit status of the exiting process should be transferred to the 
+  10. The exit status of the exiting process should be transferred to the
   parent, in case the parent calls the join system call.
   11. The exit status of a process that exits abnormally is up to you.
   12. Parent can join even child process exit abnormally.
-  13. The last process to call exit() should cause the machine to halt by calling 
+  13. The last process to call exit() should cause the machine to halt by calling
   Kernel.kernel.terminate(). (cannot use halt())
 
 ### Solution
@@ -464,13 +522,14 @@ extends PriorityScheduler;  must do priority donation.
   3. Waiting threads transfer tickets to threads they wait for.
   4. The owner's ticket count is the sum of its own tickets and the tickets of all waiters.
   5. Your solution should work even if there are billions of tickets in the system.
-  6. When LotteryScheduler.increasePriority() is called, the number of tickets held 
-  by a process should be incremented by one. Similarly, for decreasePriority(), 
+  6. When LotteryScheduler.increasePriority() is called, the number of tickets held
+  by a process should be incremented by one. Similarly, for decreasePriority(),
   the number should be decremented by one.
   7. The total number of (real) tickets in the system is guaranteed not to exceed Integer.MAX_VALUE.
   8. The maximum individual priority is now also Integer.MAX_VALUE.
   9. The minimum individual priority is 1.
 
+<<<<<<< HEAD
 ### solution
 
 #### New Constant
@@ -535,3 +594,6 @@ protected class ThreadState is same as that one in priority scheduler.
 
 ### Question
   1. Should we set the lottery of the transfered process to zero?
+=======
+### Test Case
+
