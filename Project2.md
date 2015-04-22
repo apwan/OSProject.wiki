@@ -345,7 +345,7 @@ Add variables in UserProcess:
   private set<KThread> threadPool
   private map<int, KThread> joiningPool # maps statusAddr to the thread joining to
 ```
-Foregoing modifications are all done in class UserProcess. In public UserProcess(), add:
+Following modifications are all done in class UserProcess. In public UserProcess(), add:
 ```
     id = ++taskCounter
     parent = null
@@ -361,7 +361,7 @@ with:
 ```
     threadPool.insert((KThread)(new UThread(this).setName(name).fork()))
 ```
-This part of modification will also be used when implementng fork().
+The above part of modification will also be used when implementng fork().
 Add function:
 ```
   void public setParent(UserProcess process):
