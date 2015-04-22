@@ -333,9 +333,9 @@ exec, join, and exit
   Kernel.kernel.terminate(). (cannot use halt())
 
 ### Solution
+We mainly modify UserProcess.java.
+Add variables in UserProcess:
 ```
-in class UserProcess:
-
   public static int taskCounter
   public static map<int, UserProcess> taskPool
 
@@ -344,28 +344,37 @@ in class UserProcess:
   private set<int> childrenPool
   private set<KThread> threadPool
   private map<int, KThread> joiningPool # maps statusAddr to the thread joining to
-
-  in public UserProcess(), add:
-
+```
+Foregoing modifications are all done in class UserProcess. In public UserProcess(), add:
+```
     id = ++taskCounter
     parent = null
     childrenPool = new set<int>()
     threadPool = new set<KThread>()
     joiningPool = new map<int, KThread>()
-
-  in public boolean execute(String name, String[] args) modify: # will be used when implementing fork
-
-    replace: new UThread(this).setName(name).fork()
+```
+In public boolean execute(String name, String[] args), replace:
+```
+    new UThread(this).setName(name).fork()
+```
+with:
+```
     with: threadPool.insert((KThread)(new UThread(this).setName(name).fork()))
-
+```
+This part of modification will also be used when implementng fork().
+Add function:
+```
   void public setParent(UserProcess process):
     parent = process
-
+```
+To handle exit syscall, we
+1. Wake up all the threads waiting for the exiting process;
+2. Finish all its threads;
+3. Free all its resources;
+4. Remove its id from its parent's children pool and the global task pool;
+5. Shut the machine down if it is the last process running.
+```
   private int handleExit(int status):
-
-    for file in filePool:
-      if file not closed:
-        file.close()
 
     for (addr, thread) in joiningPool:
       writeInt(addr, status)
@@ -384,7 +393,14 @@ in class UserProcess:
       Kernel.kernel.terminate()
 
     return 0
-
+```
+To handle exec syscall, we
+1. Create a new process of the correct class and set its parent to be the current process;
+2. Read the file name and arguments from memory via translation;
+3. Call UserProcess.execute to get it running
+4. If succeeded, insert the id of the new process to the children pool of current process;
+5. Otherwise return 1 indicating an error.
+```
   private int handleExec(int fileAddr, int argc, int argv):
 
     newProcess = newUserProcess()
@@ -403,16 +419,22 @@ in class UserProcess:
     else:
 
       reutrn 1
-
+```
+To handle join syscall, we
+1. Get the current thread;
+2. If the process to join is not a child of current process, declare a illegal syscall, kill current process and return 1;
+3. Otherwise, get the process to join, insert the address to place return value and current thread to joining pool of the process to join;
+4. Sleep current thread.
+```
   private int handleJoin(int id, int statusAddr):
 
     thread = KThread.currentThread
 
-    if id not in ((UThread)thread).process.childrenPool:
+    if id not in childrenPool:
       handleExit(1)
       return 1
 
-    KThread joining = taskPool[id]
+    UserProcess joining = taskPool[id]
     joining.joiningPool.insert((statusAddr, thread))
     thread.sleep()
 
