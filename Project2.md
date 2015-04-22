@@ -12,30 +12,24 @@
 creat, open, read, write, close, and unlink, documented in syscall.h.
 
 ### Requirement
-  1. Code can be placed in UserProcess.java
-  2. Kill users' arguments passed to kernel. Prevent corruption of internal
-  kernel state.
-  3. Prevent users' programs causing the Processor to throw an exception, the
+  1. Check users' arguments passed to kernal. 
+  2. Prevent users' programs causing the Processor to throw an exception, the
   process will be killed cleanly and its resources freed
-  4. Only the root (first) process can involved halt().
-  5. Use UserProcess.readVirtualMemory and UserProcess.writeVirtualMemory to
+  3. Only the root (first) process can involved halt().
+  4. Use UserProcess.readVirtualMemory and UserProcess.writeVirtualMemory to
   transfer memory between the user process and the kernel.
-  6. Strings in virtual address space are null-terminated. The maximum length
+  5. Strings in virtual address space are null-terminated. The maximum length
   of for strings passed as arguments to system calls is 256 bytes.
-  7. System call return -1 for error or values documented in test/syscall.h
-  8. Processes start with file descriptors 0 and 1 must refer to standard input
-  and standard output. Use UserKernel.console.openForReading() and
-  UserKernel.console.openForWriting()
-  9. Standard Input and Standard Output can be closed.
-  10. Examine carefully the specifications for FileSystem and StubFileSystem in
-  order to determine what functionality you should provide in your syscalls, and
-  what is handled by the file system
-  11. Do NOT implement any file locking.
-  12. Signal Error when ThreadedKernel.fileSystem.open() returns a null OpenFile.
-  13. Support 16 concurrently open files per process, including stdin and stdout.
-  14. Each file that a process has opened should have a unique file descriptor
+  6. System call return -1 for error or values documented in test/syscall.h
+  7. Processes start with file descriptors 0 and 1 must refer to standard input
+  and standard output.
+  8. Standard Input and Standard Output can be closed.
+  9. Do NOT implement any file locking.
+  10. Signal Error when ThreadedKernel.fileSystem.open() returns a null OpenFile.
+  11. Support 16 concurrently open files per process, including stdin and stdout.
+  12. Each file that a process has opened should have a unique file descriptor
   (see syscall.h for details)
-  15. File descriptor can be reused if the file associated with it is closed,
+  13. File descriptor can be reused if the file associated with it is closed,
   and that different processes can use the same file descriptor (i.e. integer)
   to refer to different files.
 
@@ -589,17 +583,16 @@ private int handleJoin(int id, int statusAddr):
 extends PriorityScheduler;  must do priority donation.
 
 ### Requirement
-  1. Extends PriorityScheduler.
-  2. The only major difference is the mechanism used to pick a thread from a queue: a lottery is held.
-  3. Waiting threads transfer tickets to threads they wait for.
-  4. The owner's ticket count is the sum of its own tickets and the tickets of all waiters.
-  5. Your solution should work even if there are billions of tickets in the system.
-  6. When LotteryScheduler.increasePriority() is called, the number of tickets held
+  1. Pick a thread which held the lottery.
+  2. Waiting threads transfer tickets to threads they wait for.
+  3. The owner's ticket count is the sum of its own tickets and the tickets of all waiters.
+  4. There can be billions of tickets in the system.
+  5. When LotteryScheduler.increasePriority() is called, the number of tickets held
   by a process should be incremented by one. Similarly, for decreasePriority(),
   the number should be decremented by one.
-  7. The total number of (real) tickets in the system is guaranteed not to exceed Integer.MAX_VALUE.
-  8. The maximum individual priority is now also Integer.MAX_VALUE.
-  9. The minimum individual priority is 1.
+  6. The total number of (real) tickets in the system is guaranteed not to exceed Integer.MAX_VALUE.
+  7. The maximum individual priority is now also Integer.MAX_VALUE.
+  8. The minimum individual priority is 1.
 
 <<<<<<< HEAD
 ### solution
