@@ -12,7 +12,6 @@
 creat, open, read, write, close, and unlink, documented in syscall.h.
 
 ### Requirement
-  1. Code can be placed in UserProcess.java
   2. Kill users' arguments passed to kernal. Prevent corruption of internal
   kernal state.
   3. Prevent users' programs causing the Processor to throw an exception, the
@@ -47,7 +46,7 @@ Constant
   3. MAXFD = 16
 
 Class variable
-  1. hash map, fileRecords: filename -> (open count, calledUnlink)
+  1. fileRecords: array offilename -> (open count, calledUnlink)
 
 FileDescriptor
   1. FileName
@@ -401,6 +400,7 @@ make it work for multiple user processes
       }
 
       ```
+
 ### Questions:
   1. Are we allowed to disable interrupt? Or just allowed to use semaphore/condition vars?
   2. It seems no need to synchronize when release pages since no other process can access that page. Is that right?
@@ -570,7 +570,6 @@ extends PriorityScheduler;  must do priority donation.
   8. The maximum individual priority is now also Integer.MAX_VALUE.
   9. The minimum individual priority is 1.
 
-<<<<<<< HEAD
 ### solution
 
 #### New Constant
@@ -621,7 +620,7 @@ getEffectivePriority()
     return currentPriority;
   }
   if (dirty) {
-      effective = currentPriority; 
+      effective = currentPriority;
       for ( it = waitQueue.iterator(); it.hasNext();)
           effective += it.next().getEffectivePriority()
       dirty = false;
@@ -630,11 +629,9 @@ getEffectivePriority()
   return effective;
 ```
 
-protected class ThreadState is same as that one in priority scheduler. 
-### Test Case
+protected class ThreadState is same as that one in priority scheduler.
 
 ### Question
-  1. Should we set the lottery of the transfered process to zero?
-=======
-### Test Case
+  1.Should we set the lottery of the transfered process to zero?
 
+### Test Case
