@@ -13,16 +13,16 @@ creat, open, read, write, close, and unlink, documented in syscall.h.
 
 ### Requirement
   	1. We need to check the users' argument passed to kernel
-		1. the users' argument passed to kernel should be legitimate
-		1. Only root can invoke halt()
-	1. Returns values defined in test/syscall.h
-		1. Return -1 on error
-	1. If there's exception, the user process should be terminated cleanly
-	1. Use UserProcess.readVirtualMemory and UserProcess.writeVirtualMemory; string arguments are null-terminated and shorter than 256 bytes
-	1. Support 16 fd
-		1. Allow closing stdin/stdout
-		1. Return error if  ThreadedKernel.fileSystem.open() failed
-		1. fd can be reused; sane fd# for different process may mean different file
+		2. the users' argument passed to kernel should be legitimate
+		3. Only root can invoke halt()
+	  4. Returns values defined in test/syscall.h
+		5. Return -1 on error
+	  6. If there's exception, the user process should be terminated cleanly
+	  7. Use UserProcess.readVirtualMemory and UserProcess.writeVirtualMemory; string arguments are null-terminated and shorter than 256 bytes
+	  8. Support 16 fd
+		9. Allow closing stdin/stdout
+		10. Return error if  ThreadedKernel.fileSystem.open() failed
+		11. fd can be reused; sane fd# for different process may mean different file
 
 ### Solution
 
@@ -387,18 +387,18 @@ exec, join, and exit. (We will also implement `rand()` for user program to test)
 
 ### Requirement
 	1. Use readVirtualMemory and readVirtualMemoryString to pass data between kernel and user process
-	1. Bulletproof
-	1. A process should have a global unique ID; allow checking next ID to assign
-	1. Fork/join
-		1. Parent and Children should not directly share memory or fd
-		1. Only parent can join children; not grandparent
-		1. Parent can join even children exit abnormally
-	1. Exit
-		1. Upon exit, system do housekeeping (cleanup memory, close fd, etc)
-		1. Exception also cause exit
-		1. The exit code should pass to join() call
-		1. Abnormal exit code is <0
-		1. The last exit calls Kernel.kernel.terminate() to halt the machine
+	2. Bulletproof
+	3. A process should have a global unique ID; allow checking next ID to assign
+	4. Fork/join
+		  1. Parent and Children should not directly share memory or fd
+		  2. Only parent can join children; not grandparent
+		  3. Parent can join even children exit abnormally
+	5. Exit
+		  1. Upon exit, system do housekeeping (cleanup memory, close fd, etc)
+		  2. Exception also cause exit
+		  3. The exit code should pass to join() call
+		  4. Abnormal exit code is <0
+		  5. The last exit calls Kernel.kernel.terminate() to halt the machine
 
 ### Solution
 
@@ -548,15 +548,15 @@ extends PriorityScheduler;  must do priority donation.
 
 ### Requirement
 	1. Ticket transfer
-		1. Waiting thread transfer ticket to threads they waited for
-		1. Ticket count is the sum of owning ticket and all waiter's ticket, not maximum
-	1. Pick a thread which held the lottery
-	1. Capacity
-		1. Ticket number may be large; the actual ticket sum less than Integer.MAX_VALUE
-		1. Individual priority in [0,Integer.MAX_VALUE]
-		1. Scheduler should be efficient, not O(total ticket) time
-	1. Implement LotteryScheduler.increasePriority() and decreasePriority() for process
-	
+		  1. Waiting thread transfer ticket to threads they waited for
+		  2. Ticket count is the sum of owning ticket and all waiter's ticket, not maximum
+	2. Pick a thread which held the lottery
+	3. Capacity
+		  1. Ticket number may be large; the actual ticket sum less than Integer.MAX_VALUE
+		  2. Individual priority in [0,Integer.MAX_VALUE]
+		  3. Scheduler should be efficient, not O(total ticket) time
+	4. Implement LotteryScheduler.increasePriority() and decreasePriority() for process
+
 ### solution
 
 #### New Constant
