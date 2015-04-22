@@ -20,7 +20,7 @@ creat, open, read, write, close, and unlink, documented in syscall.h.
   4. Only the root (first) process can involved halt().
   5. Use UserProcess.readVirtualMemory and UserProcess.writeVirtualMemory to 
   transfer memory between the user process and the kernel.
-  6. Strings in virtua10. l address space are null-terminated. The maximum length 
+  6. Strings in virtual address space are null-terminated. The maximum length 
   of for strings passed as arguments to system calls is 256 bytes. 
   7. System call return -1 for error or values documented in test/syscall.h
   8. Processes start with file descriptors 0 and 1 must refer to standard input 
@@ -41,16 +41,40 @@ creat, open, read, write, close, and unlink, documented in syscall.h.
 
 ### Solution
 
+Constant
+  1. STDIN = 0
+  2. STDOUT = 1
+  3. MAXFD = 16
+
+Class variable
+  1. hash map, fileRecords: filename -> (open count, calledUnlink)
+
+FileDescriptor
+  1. FileName
+  2. File
+  3. FileRecord
+
+UserProcess() in UserProcess.java
+```
+  create FileDescriptor Object
+  stdin = UserKernel.console.openForReading()
+  stdout = UserKernel.console.openForWriting()
+
+  # stdin and stdout have no file name and no file record
+  fds[STDIN] = new FileDescriptor(null, stdin, null)
+  fds[STDOUT] = new FileDescriptor(null, stdout, null)
+
+  # set process id?
+
+  *** Original Code ***
+```
+
 handleSyscall(int syscall, int a0, int a1, int a2, int a3) in UserProcess.java
 ```
   #Convert a0, a1, a2, a3 to physical address
-  argv[0] = this.readVirtualMemory(a0)
-  argv[1] = this.readVirtualMemory(a1)
-  argv[2] = this.readVirtualMemory(a2)
-  argv[3] = this.readVirtualMemory(a3)
   switch (syscall)
     case syscall****:
-      return handle****();
+      return handle****(***);
     default:
       Lib.debug(dbgProcess, "Unknown syscall " + syscall);
       Lib.assertNotReached("Unknown system call!");    
@@ -66,115 +90,175 @@ handleHalt() in UserProcess.java
     return -1;
 ```
 
-handleCreat(filename) in UserProcess.java
+handleCreat(a0) in UserProcess.java
 ```
-  fd = -1
+  filename = get string from virtual address a0
+  # find an unuse file descriptor
+  fdn = -1
   for i in 0..15
-    if files[i] == null
-      fd = i
+    if fds[i] == null
+      fdn = i
       break
-  if fd == -1 
+  if fdn == -1 
     # No empty slot
     return -1;
 
+  record = fileRecords[filename]
+  if record != null
+    if record.calledUnlink
+      return -1
+
   # file name checked by file system
   # Create file, clean the file if it exists (set file length to 0)
-  files[fd] = filesystem.open(name, true)
-  if files[fd] == null 
+  file = filesystem.open(filename, true)
+  if file == null 
     # filename is invaild or
     # Too much file opened
     return -1
 
-  # Handle file descriptor
-  pos[fd] = 0;
+  if record = null
+    fileRecords[filename] = new FileRecord(1,false)
+    record = fileRecords[filename]
+  else 
+    record.count += 1
 
-  return fd;
+  fds[fdn] = new FileDescriptor(filename, file, record)
+
+  return fdn;
 ```
 
-handleOpen(filename) in UserProcess.java
+handleOpen(a0) in UserProcess.java
 ```
-  fd = -1
+  filename = get string from virtual address a0
+  
+  fdn = -1
   for i in 0..15
-    if files[i] == null
-      fd = i
+    if fds[i] == null
+      fdn = i
       break
-  if fd == -1 
+  if fdn == -1 
     # No empty slot
     return -1;
-  
+
+  record = fileRecords[filename]
+  if record != null
+    if record.calledUnlink
+      return -1
+
   # file name checked by file system
-  files[fd] = filesystem.open(name, false)
-  if files[fd] == null 
-    # filename is invaild or 
-    # Too much file opened or
-    # File not exist
+  # Create file, clean the file if it exists (set file length to 0)
+  file = filesystem.open(filename, true)
+  if file == null 
+    # filename is invaild or
+    # Too much file opened
     return -1
 
-  # Handle file descriptor
-  pos[fd] = 0;
+  if record = null
+    fileRecords[filename] = new FileRecrd(1,false)
+    record = fileRecords[filename]
+  else 
+    record.count += 1
 
-  return fd;
+  fds[fdn] = new FileDescriptor(filename, file, record)
+
+  return fdn;
 ```
 
-handleRead(fileDescriptor, buffer, count) in UserProcess.java
+handleRead(fileDescriptor, a1, count) in UserProcess.java
 ```
-  # Get file current position
-  f = files[fileDescriptor]
-  p = pos[fileDescriptor]
+  buffer = get string from virtual address a1
+
+  # prevent index out of bound
+  if fileDescriptor >= MAXFD
+    return -1
+
+  # Get file
+  file = fds[fileDescriptor].file
 
   # invalid file descriptor
   if f == null
     return -1
-  # p seems always valid, p is internal state
 
-  len = f.read(p,buffer,0,count)
-  if len > 0
-    pos[fileDescriptor] += len
+  len = f.read(p,buffer,count)
+
   return len
 ```
 
-handleWrite(fileDescriptor, buffer, count) in UserProcess.java
+handleWrite(fileDescriptor, a1, count) in UserProcess.java
 ```
+
+
+  # prevent index out of bound
+  if fileDescriptor >= MAXFD
+    return -1
+
   # Get file current position
-  f = files[fileDescriptor]
-  p = pos[fileDescriptor]
+  file = fds[fileDescriptor].file
   
   # invalid file descriptor
   if f == null
     return -1
   # p seems always valid, p is internal state
 
-  len = f.write(p,buffer,0,count)
-  if len > 0
-    pos[fileDescriptor] += len
+  len = write buffer to vitual address a1
+
   return len
 ```
 
 handleClose(fileDescriptor) in UserProcess.java
 ```
+  # prevent index out of bound
+  if fileDescriptor >= MAXFD
+    return -1
+
+  fd = fds[fileDescriptor]
+  
+  # invalid fd
+  if fd == null
+    return -1
+
+  fd.file.close()
+  fds[fileDescriptor] = null
+
+  record = fd.record
+  if record.count == 1
+    if fd.name != null
+      fileRecords[fd.name] = null
+      if record.calledUnlink
+        if !filesystem.remove(fd.name)
+          return -1
+  else
+    record.count -= 1
+  return 0
 ```
 
 
-int unlink(char *name);
-
-UserProcess() in UserProcess.java
+handleUnlink(a0) in UserProcess.java
 ```
-  create file array files[0..15]
-  files[0] = UserKernel.console.openForReading()
-  files[1] = UserKernel.console.openForWriting()
-  files[2..15] = null
-  create file position array pos[0..15]
-  pos[0..15] = 0
-  # how about stdin and stdout?
-
-  *** Original Code ***
+  filename = get string from virtual address a0
+  
+  record = fileRecords[filename]
+  if record == null
+    if !filesystem.remove(fd.name);
+      return -1
+  else 
+    record.calledUnlink = true
+  return 0
 ```
+
 
 ### Test Case
   1. disk full
   2. no string to read
   3. invalid file descriptor, (hard code, > 16)
   4. read an write on same file? (use open, not creat to get fd)
+
+### Questions
+  1. Do processes share the same stdin and stdout with parent?
+  2. Can different user process share the same file object in User Kernel?
+  3. Is unlink blocking call?
+  4. If process A opened file F and then fork(). B is the children. 
+    Does B share the same file object of F? Will there be two file object of F?
 
 ==================================================================================
 ## TASK II: Multiprogramming
