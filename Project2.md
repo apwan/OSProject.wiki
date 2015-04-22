@@ -13,8 +13,8 @@ creat, open, read, write, close, and unlink, documented in syscall.h.
 
 ### Requirement
   1. Code can be placed in UserProcess.java
-  2. Kill users' arguments passed to kernal. Prevent corruption of internal
-  kernal state.
+  2. Kill users' arguments passed to kernel. Prevent corruption of internal
+  kernel state.
   3. Prevent users' programs causing the Processor to throw an exception, the
   process will be killed cleanly and its resources freed
   4. Only the root (first) process can involved halt().
@@ -252,6 +252,12 @@ handleUnlink(a0) in UserProcess.java
   2. no string to read
   3. invalid file descriptor, (hard code, > 16)
   4. read an write on same file? (use open, not creat to get fd)
+  5. Cyclic reuse of disk; shall not full if file is unlinked properly. 100000*16 file creat/unlink.
+  6. Cyclic reuse of fd; 1000*16 open/close fd pair, write should not write to wrong file.
+  7. Different program opens different files; 1000*16 concurrent opening
+  8. Write after close should cause exit(); unclosed handle should be closed after exit() or exception.
+  9. Unlink the file while another process opened and is reading the file.
+  
 
 ### Questions
   1. Do processes share the same stdin and stdout with parent?
@@ -406,6 +412,10 @@ make it work for multiple user processes
   2. It seems no need to synchronize when release pages since no other process can access that page. Is that right?
 
 ### Test Case:
+  1. Stress test the paging system: A=B={a_ij=i+j}, calculate C=A*B, A,B,C in M_N*N, N=2000.
+  2. Test paging overlap by starting 2 or 4 processes, each writing process ID into memory for 10000 times (with sleeping/yielding), then read out all content and check if any is corrupt.
+  3. Test paging swap in and swap out by starting 10000 processes, each has one page remembering process ID in memory, and check if memory corrupt. XOR the number to 1 every time to test if the page is saved correctly.
+  4. Test the maximum size of physical memory allocation not causing an error; check if the limit is stable every time; compare with actual design limit and see if it's consistent.
 
 ==================================================================================
 ## TASK III: System Calls
@@ -550,6 +560,11 @@ private int handleJoin(int id, int statusAddr):
 
 ### Test Case
   1. Put some statement after exit(0), make sure exit(0) function normally.
+  2. Joining a children twice.
+  3. exit(0) twice. Join a children who exit() twice
+  4. fork() then exit parent; children should run normally.
+  5. fork and join forming a chain; after 1000 level, the final children exit(), then the greatest parent should exit normally, at last.
+  6. A children is joined and then caused exception; parent should continue normally.
 
 ==================================================================================
 ## TASK IV: Lottery Scheduler
@@ -632,7 +647,12 @@ getEffectivePriority()
 
 protected class ThreadState is same as that one in priority scheduler. 
 ### Test Case
-
+	1. Priority Inversion
+	2. Big slow low-priority process blocking the resource needed by bursty, higher priority process, causing live lock. The system should eventually give more time slice to slow process.
+	3. In above case, with priority donation there should not be live lock at all.
+	4. Stress test: creating 10000 processes, with donation in chain, causing total lottery count to n^2.
+	5. Accuracy test: create 10000 process half with priority 2 and half with priority 1, each only increment a counter on disk (causing block); calculate statistics after some time, check average and variance of wake-up count of two classes.
+	
 ### Question
   1. Should we set the lottery of the transfered process to zero?
 =======
