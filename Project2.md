@@ -244,50 +244,37 @@ handleUnlink(a0) in UserProcess.java
 ## TASK II: Multiprogramming
 
 ### Description
-make it work for multiple user processes
+Multiple user processes.
 
 ### Requirement
 
   1. Allocating the machine's physical memory so that different processes do not
   overlap in their memory usage.
 
-    1. no need for dynamic memory allocation needs (and
-    therefore, no heap).
-    2. Allocate a fixed number of pages for the process's stack; 8 pages should
-    be sufficient.
-    3. a global linked list of free physical pages as part of the UserKernel class.
-    4. Use synchronization where necessary when accessing the global linked list:
-    disable interrupt when allocating free pages
-    5. NOT acceptable to only allocate pages in a contiguous block
+    1. Allocate a fixed number of pages for the process's stack (8 pages)
+    2. a global linked list of free physical pages
+    3. Use synchronization where necessary when accessing the global linked list:
+    4. NOT acceptable to only allocate pages in a contiguous block
 
   2. Make UserProcess.readVirtualMemory and UserProcess.writeVirtualMemory work
-  with multiple user processes, which copy data between the kernel and the
-  user's virtual address space.
+  with multiple user processes
 
-    1. The physical memory of the MIPS machine is accessed through the method
-    Machine.processor().getMemory().
-    2. The total number of physical pages is Machine.processor().getNumPhysPages().
-    3. Maintain the pageTable for each user process, which maps the user's
-    virtual addresses to physical addresses.
-    4. The TranslationEntry class represents a single virtual-to-physical page
-    translation.
-    5. The field TranslationEntry.readOnly should be set to true if the page is
-    coming from a COFF section which is marked as read-only. You can determine
-    this using the method CoffSection.isReadOnly(). 
-    6. These methods must always return the number of bytes transferred (even if
-     that number is zero). 
+    1. Maintain the pageTable for each user process
+    2. The field TranslationEntry.readOnly should be set to true if the page is
+    coming from a COFF section which is marked as read-only.
+    3. always return the number of bytes transferred. 
 
   3. Modify UserProcess.loadSections() so that it allocates the number of pages that it needs.
 
-    1. Based on the size of the user program, using the allocation policy that you decided upon above.
+    1. Based on the size of the user program
     2. Set up the pageTable structure for the process so that the process is loaded into the correct physical memory pages.
     3. exec() should return an error, if the new user process cannot fit into physical memory.
-    4. User threads (see the UThread class) already save and restore user machine state, as well as process state, on context switches. So, you are not responsible for these details.
+
 
 ### Solution
 
   1. UserKernel class.
-      - use static LinkedList to hold free pages, initiallize all physical pages as free:
+      - use static LinkedList to hold free pages, initialize all physical pages as free:
       ```
       initialize(){
         ...
