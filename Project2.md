@@ -12,26 +12,17 @@
 creat, open, read, write, close, and unlink, documented in syscall.h.
 
 ### Requirement
-  1. Check users' arguments passed to kernel
-  2. Prevent users' programs causing the Processor to throw an exception, the
-  process will be killed cleanly and its resources freed
-  3. Only the root (first) process can involved halt().
-  4. Use UserProcess.readVirtualMemory and UserProcess.writeVirtualMemory to
-  transfer memory between the user process and the kernel.
-  5. Strings in virtual address space are null-terminated. The maximum length
-  of for strings passed as arguments to system calls is 256 bytes.
-  6. System call return -1 for error or values documented in test/syscall.h
-  7. Processes start with file descriptors 0 and 1 must refer to standard input
-  and standard output.
-  8. Standard Input and Standard Output can be closed.
-  9. Do NOT implement any file locking.
-  10. Signal Error when ThreadedKernel.fileSystem.open() returns a null OpenFile.
-  11. Support 16 concurrently open files per process, including stdin and stdout.
-  12. Each file that a process has opened should have a unique file descriptor
-  (see syscall.h for details)
-  13. File descriptor can be reused if the file associated with it is closed,
-  and that different processes can use the same file descriptor (i.e. integer)
-  to refer to different files.
+  	1. We need to check the users' argument passed to kernel
+		1. the users' argument passed to kernel should be legitimate
+		1. Only root can invoke halt()
+	1. Returns values defined in test/syscall.h
+		1. Return -1 on error
+	1. If there's exception, the user process should be terminated cleanly
+	1. Use UserProcess.readVirtualMemory and UserProcess.writeVirtualMemory; string arguments are null-terminated and shorter than 256 bytes
+	1. Support 16 fd
+		1. Allow closing stdin/stdout
+		1. Return error if  ThreadedKernel.fileSystem.open() failed
+		1. fd can be reused; sane fd# for different process may mean different file
 
 ### Solution
 
