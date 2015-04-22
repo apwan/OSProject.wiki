@@ -333,7 +333,7 @@ exec, join, and exit
   Kernel.kernel.terminate(). (cannot use halt())
 
 ### Solution
-'''
+```
 in class UserProcess:
 
   public static int taskCounter
@@ -417,7 +417,7 @@ in class UserProcess:
     thread.sleep()
 
     return 0
-'''
+```
 ### Test Case
   1. Put some statement after exit(0), make sure exit(0) function normally.
 ==================================================================================
