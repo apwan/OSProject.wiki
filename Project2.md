@@ -560,17 +560,16 @@ private int handleJoin(int id, int statusAddr):
 extends PriorityScheduler;  must do priority donation.
 
 ### Requirement
-  1. Pick a thread which held the lottery.
-  2. Waiting threads transfer tickets to threads they wait for.
-  3. The owner's ticket count is the sum of its own tickets and the tickets of all waiters.
-  4. There can be billions of tickets in the system.
-  5. When LotteryScheduler.increasePriority() is called, the number of tickets held
-  by a process should be incremented by one. Similarly, for decreasePriority(),
-  the number should be decremented by one.
-  6. The total number of (real) tickets in the system is guaranteed not to exceed Integer.MAX_VALUE.
-  7. The maximum individual priority is now also Integer.MAX_VALUE.
-  8. The minimum individual priority is 1.
-
+	1. Ticket transfer
+		1. Waiting thread transfer ticket to threads they waited for
+		1. Ticket count is the sum of owning ticket and all waiter's ticket, not maximum
+	1. Pick a thread which held the lottery
+	1. Capacity
+		1. Ticket number may be large; the actual ticket sum less than Integer.MAX_VALUE
+		1. Individual priority in [0,Integer.MAX_VALUE]
+		1. Scheduler should be efficient, not O(total ticket) time
+	1. Implement LotteryScheduler.increasePriority() and decreasePriority() for process
+	
 ### solution
 
 #### New Constant
