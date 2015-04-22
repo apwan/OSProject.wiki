@@ -20,4 +20,4 @@ Welcome to the OSProject wiki!
 ## Links
 * [Project 1 initial design] (https://github.com/apwan06/OSProject/blob/master/submit/proj1-initial-design.pdf)
 * [Project 1 final design](https://github.com/apwan06/OSProject/wiki/Project1)
-* [Project 1 design] (https://github.com/apwan06/OSProject/wiki/Project2)
+* [Project 2 design] (https://github.com/apwan06/OSProject/wiki/Project2)
