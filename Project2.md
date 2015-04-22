@@ -370,6 +370,7 @@ with:
 threadPool.insert((KThread)(new UThread(this).setName(name).fork()))
 ```
 The above part of modification will also be used when implementng fork().
+
 Add function:
 ```
 void public setParent(UserProcess process):
@@ -378,7 +379,7 @@ void public setParent(UserProcess process):
 To handle exit syscall, we
   1. Wake up all the threads waiting for the exiting process;
   2. Finish all its threads;
-  3. Free all its resources; (Close all file)
+  3. Free all its resources, including opened files;
   4. Remove its id from its parent's children pool and the global task pool;
   5. Shut the machine down if it is the last process running.
 ```
@@ -422,17 +423,14 @@ private int handleExec(int fileAddr, int argc, int argv):
   int flag = (int)(newProcess.execute(name, args))
 
   if flag:
-
     childrenPool.insert(newProcess.id)
     return 0
-
   else:
-
-    reutrn 1
+    return 1
 ```
 To handle join syscall, we
   1. Get the current thread;
-  2. If the process to join is not a child of current process, declare a illegal syscall, kill current process and return 1;
+  2. If the process to join is not a child of current process, declare an illegal syscall, kill current process and return 1;
   3. Otherwise, get the process to join, insert the address to place return value and current thread to joining pool of the process to join;
   4. Sleep current thread.
 ```
