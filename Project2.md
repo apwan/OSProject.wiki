@@ -359,7 +359,7 @@ In public boolean execute(String name, String[] args), replace:
 ```
 with:
 ```
-    with: threadPool.insert((KThread)(new UThread(this).setName(name).fork()))
+    threadPool.insert((KThread)(new UThread(this).setName(name).fork()))
 ```
 This part of modification will also be used when implementng fork().
 Add function:
@@ -368,11 +368,11 @@ Add function:
     parent = process
 ```
 To handle exit syscall, we
-1. Wake up all the threads waiting for the exiting process;
-2. Finish all its threads;
-3. Free all its resources;
-4. Remove its id from its parent's children pool and the global task pool;
-5. Shut the machine down if it is the last process running.
+  1. Wake up all the threads waiting for the exiting process;
+  2. Finish all its threads;
+  3. Free all its resources;
+  4. Remove its id from its parent's children pool and the global task pool;
+  5. Shut the machine down if it is the last process running.
 ```
   private int handleExit(int status):
 
@@ -395,11 +395,11 @@ To handle exit syscall, we
     return 0
 ```
 To handle exec syscall, we
-1. Create a new process of the correct class and set its parent to be the current process;
-2. Read the file name and arguments from memory via translation;
-3. Call UserProcess.execute to get it running
-4. If succeeded, insert the id of the new process to the children pool of current process;
-5. Otherwise return 1 indicating an error.
+  1. Create a new process of the correct class and set its parent to be the current process;
+  2. Read the file name and arguments from memory via translation;
+  3. Call UserProcess.execute to get it running
+  4. If succeeded, insert the id of the new process to the children pool of current process;
+  5. Otherwise return 1 indicating an error.
 ```
   private int handleExec(int fileAddr, int argc, int argv):
 
@@ -421,10 +421,10 @@ To handle exec syscall, we
       reutrn 1
 ```
 To handle join syscall, we
-1. Get the current thread;
-2. If the process to join is not a child of current process, declare a illegal syscall, kill current process and return 1;
-3. Otherwise, get the process to join, insert the address to place return value and current thread to joining pool of the process to join;
-4. Sleep current thread.
+  1. Get the current thread;
+  2. If the process to join is not a child of current process, declare a illegal syscall, kill current process and return 1;
+  3. Otherwise, get the process to join, insert the address to place return value and current thread to joining pool of the process to join;
+  4. Sleep current thread.
 ```
   private int handleJoin(int id, int statusAddr):
 
