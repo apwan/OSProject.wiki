@@ -13,16 +13,16 @@ creat, open, read, write, close, and unlink, documented in syscall.h.
 
 ### Requirement
   	1. We need to check the users' argument passed to kernel
-		1. the users' argument passed to kernel should be legitimate
-		1. Only root can invoke halt()
-	1. Returns values defined in test/syscall.h
-		1. Return -1 on error
-	1. If there's exception, the user process should be terminated cleanly
-	1. Use UserProcess.readVirtualMemory and UserProcess.writeVirtualMemory; string arguments are null-terminated and shorter than 256 bytes
-	1. Support 16 fd
-		1. Allow closing stdin/stdout
-		1. Return error if  ThreadedKernel.fileSystem.open() failed
-		1. fd can be reused; sane fd# for different process may mean different file
+		2. the users' argument passed to kernel should be legitimate
+		3. Only root can invoke halt()
+	  4. Returns values defined in test/syscall.h
+		5. Return -1 on error
+	  6. If there's exception, the user process should be terminated cleanly
+	  7. Use UserProcess.readVirtualMemory and UserProcess.writeVirtualMemory; string arguments are null-terminated and shorter than 256 bytes
+	  8. Support 16 fd
+		9. Allow closing stdin/stdout
+		10. Return error if  ThreadedKernel.fileSystem.open() failed
+		11. fd can be reused; sane fd# for different process may mean different file
 
 ### Solution
 
@@ -244,50 +244,37 @@ handleUnlink(a0) in UserProcess.java
 ## TASK II: Multiprogramming
 
 ### Description
-make it work for multiple user processes
+Multiple user processes.
 
 ### Requirement
 
   1. Allocating the machine's physical memory so that different processes do not
   overlap in their memory usage.
 
-    1. no need for dynamic memory allocation needs (and
-    therefore, no heap).
-    2. Allocate a fixed number of pages for the process's stack; 8 pages should
-    be sufficient.
-    3. a global linked list of free physical pages as part of the UserKernel class.
-    4. Use synchronization where necessary when accessing the global linked list:
-    disable interrupt when allocating free pages
-    5. NOT acceptable to only allocate pages in a contiguous block
+    1. Allocate a fixed number of pages for the process's stack (8 pages)
+    2. a global linked list of free physical pages
+    3. Use synchronization where necessary when accessing the global linked list:
+    4. NOT acceptable to only allocate pages in a contiguous block
 
   2. Make UserProcess.readVirtualMemory and UserProcess.writeVirtualMemory work
-  with multiple user processes, which copy data between the kernel and the
-  user's virtual address space.
+  with multiple user processes
 
-    1. The physical memory of the MIPS machine is accessed through the method
-    Machine.processor().getMemory().
-    2. The total number of physical pages is Machine.processor().getNumPhysPages().
-    3. Maintain the pageTable for each user process, which maps the user's
-    virtual addresses to physical addresses.
-    4. The TranslationEntry class represents a single virtual-to-physical page
-    translation.
-    5. The field TranslationEntry.readOnly should be set to true if the page is
-    coming from a COFF section which is marked as read-only. You can determine
-    this using the method CoffSection.isReadOnly(). 
-    6. These methods must always return the number of bytes transferred (even if
-     that number is zero). 
+    1. Maintain the pageTable for each user process
+    2. The field TranslationEntry.readOnly should be set to true if the page is
+    coming from a COFF section which is marked as read-only.
+    3. always return the number of bytes transferred. 
 
   3. Modify UserProcess.loadSections() so that it allocates the number of pages that it needs.
 
-    1. Based on the size of the user program, using the allocation policy that you decided upon above.
+    1. Based on the size of the user program
     2. Set up the pageTable structure for the process so that the process is loaded into the correct physical memory pages.
     3. exec() should return an error, if the new user process cannot fit into physical memory.
-    4. User threads (see the UThread class) already save and restore user machine state, as well as process state, on context switches. So, you are not responsible for these details.
+
 
 ### Solution
 
   1. UserKernel class.
-      - use static LinkedList to hold free pages, initiallize all physical pages as free:
+      - use static LinkedList to hold free pages, initialize all physical pages as free:
       ```
       initialize(){
         ...
@@ -400,18 +387,18 @@ exec, join, and exit. (We will also implement `rand()` for user program to test)
 
 ### Requirement
 	1. Use readVirtualMemory and readVirtualMemoryString to pass data between kernel and user process
-	1. Bulletproof
-	1. A process should have a global unique ID; allow checking next ID to assign
-	1. Fork/join
-		1. Parent and Children should not directly share memory or fd
-		1. Only parent can join children; not grandparent
-		1. Parent can join even children exit abnormally
-	1. Exit
-		1. Upon exit, system do housekeeping (cleanup memory, close fd, etc)
-		1. Exception also cause exit
-		1. The exit code should pass to join() call
-		1. Abnormal exit code is <0
-		1. The last exit calls Kernel.kernel.terminate() to halt the machine
+	2. Bulletproof
+	3. A process should have a global unique ID; allow checking next ID to assign
+	4. Fork/join
+		  1. Parent and Children should not directly share memory or fd
+		  2. Only parent can join children; not grandparent
+		  3. Parent can join even children exit abnormally
+	5. Exit
+		  1. Upon exit, system do housekeeping (cleanup memory, close fd, etc)
+		  2. Exception also cause exit
+		  3. The exit code should pass to join() call
+		  4. Abnormal exit code is <0
+		  5. The last exit calls Kernel.kernel.terminate() to halt the machine
 
 ### Solution
 
@@ -561,15 +548,15 @@ extends PriorityScheduler;  must do priority donation.
 
 ### Requirement
 	1. Ticket transfer
-		1. Waiting thread transfer ticket to threads they waited for
-		1. Ticket count is the sum of owning ticket and all waiter's ticket, not maximum
-	1. Pick a thread which held the lottery
-	1. Capacity
-		1. Ticket number may be large; the actual ticket sum less than Integer.MAX_VALUE
-		1. Individual priority in [0,Integer.MAX_VALUE]
-		1. Scheduler should be efficient, not O(total ticket) time
-	1. Implement LotteryScheduler.increasePriority() and decreasePriority() for process
-	
+		  1. Waiting thread transfer ticket to threads they waited for
+		  2. Ticket count is the sum of owning ticket and all waiter's ticket, not maximum
+	2. Pick a thread which held the lottery
+	3. Capacity
+		  1. Ticket number may be large; the actual ticket sum less than Integer.MAX_VALUE
+		  2. Individual priority in [0,Integer.MAX_VALUE]
+		  3. Scheduler should be efficient, not O(total ticket) time
+	4. Implement LotteryScheduler.increasePriority() and decreasePriority() for process
+
 ### solution
 
 #### New Constant
