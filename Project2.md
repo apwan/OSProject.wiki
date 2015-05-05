@@ -388,7 +388,7 @@ make it work for multiple user processes
 
 ### Test Case:
   1. Stress test the paging system: A=B={a_ij=i+j}, calculate C=A*B, A,B,C in M_N*N, N=2000.
-  2. Test paging overlap by starting 2 or 4 processes, each writing process ID into memory for 10000 times (with sleeping/yielding), then read out all content and check if any is corrupt.
+  2. Test paging overlap by starting 2 or 4 processes, each writing a constant into memory for 10000 times (with sleeping/yielding), then read out all content and check if any is corrupt.
   3. Test paging swap in and swap out by starting 10000 processes, each has one page remembering process ID in memory, and check if memory corrupt. XOR the number to 1 every time to test if the page is saved correctly.
   4. Test the maximum size of physical memory allocation not causing an error; check if the limit is stable every time; compare with actual design limit and see if it's consistent.
 
