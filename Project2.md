@@ -374,10 +374,8 @@ Multiple user processes.
   2. It seems no need to synchronize when release pages since no other process can access that page. Is that right?
 
 ### Test Case:
-  1. Stress test the paging system: A=B={a_ij=i+j}, calculate C=A*B, A,B,C in M_N*N, N=2000.
+  1. Stress test the paging system: A=B={a_ij=i+j}, calculate C=A*B, A,B,C in M_N*N, N=20.
   2. Test paging overlap by starting 2 or 4 processes, each writing a constant into memory for 10000 times (with sleeping/yielding), then read out all content and check if any is corrupt.
-  3. Test paging swap in and swap out by starting 10000 processes, each has one page remembering process ID in memory, and check if memory corrupt. XOR the number to 1 every time to test if the page is saved correctly.
-  4. Test the maximum size of physical memory allocation not causing an error; check if the limit is stable every time; compare with actual design limit and see if it's consistent.
 
 
 ## TASK III: System Calls
@@ -529,8 +527,8 @@ private int handleJoin(int id, int statusAddr):
   1. Put some statement after exit(0), make sure exit(0) function normally.
   2. Joining a children twice.
   3. exit(0) twice. Join a children who exit() twice
-  4. fork() then exit parent; children should run normally.
-  5. fork and join forming a chain; after 1000 level, the final children exit(), then the greatest parent should exit normally, at last.
+  4. exec() then exit parent; children should run normally.
+  5. exec and join forming a chain; after 1000 level, the final children exit(), then the greatest parent should exit normally, at last.
   6. A children is joined and then caused exception; parent should continue normally.
   2. Run multiple processes. Let them call exit(0) in random order and check whether the machine terminates after the last process exits.
   3. Basic join cases. Let A legal join happen when there are two or more processes running.
