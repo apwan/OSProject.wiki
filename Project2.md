@@ -555,7 +555,8 @@ private int handleJoin(int id, int statusAddr):
 ## TASK IV: Lottery Scheduler
 
 ### Description
-extends PriorityScheduler;  must do priority donation.
+extends PriorityScheduler;  must do priority donation. We modified from the 
+suggested solution.
 
 ### Requirement
 	1. Ticket transfer
@@ -572,35 +573,24 @@ extends PriorityScheduler;  must do priority donation.
 
 #### New Constant
   1. lotteryLimit = Integer.MAX_INTEGER
-  2. sum of lottery
 
-#### Override Constant
+#### Modified Constant
   1. priorityMinimum = 1
   2. priorityMaximum = Integer.MAX_INTEGER
 
-#### Override Method
+#### Modified Method
 
   1. Change all method using PriorityQueue to LotteryQueue
 
-increasePriority()
-```
-  if sum of lottery < lotteryLimit
-    return super()
-  else
-    return false
-```
 
-setPriority(thread, priority)
+  2. LotteryQueue.pickNextThread()
 ```
-  if sum of lottery > lotteryLimit - priority
-    super(thread, lotteryLimit - lottery)
-  else
-    super(thread, priority)
-```
-
-pickNextThread()
-```
-  ticket = random(1, sum of lottery) # Include boundary
+  lotterySum = 0
+  for all threads in waitQueue:
+    lotterySum += thread.effectivePriority
+  if waitQueue is empty:
+    return null;
+  ticket = random(1, lotterySum) # Include boundary
   it = waitQueue.iterator();
   next = it.next();
   while(ticket > 0){
@@ -610,24 +600,37 @@ pickNextThread()
   return thread;
 ```
 
-#### ThreadQueue
-protected class LotteryQueue extends PriorityQueue
-getEffectivePriority()
+  3. LotteryQueue.donatePriority()
 ```
-  if (transferPriority == false) {
-    return currentPriority;
-  }
-  if (dirty) {
-      effective = currentPriority;
-      for ( it = waitQueue.iterator(); it.hasNext();)
-          effective += it.next().getEffectivePriority()
-      dirty = false;
-  }
+  newDonation = 0;
+            
+  if (transferPriority)：
+    for all threads in waitQueue:
+    newDonation += thread
+  
+    if (newDonation == donation)
+      return
 
-  return effective;
+    donation = newDonation;
+    if (this.resAccessing != null)：
+      this.resAccessing.resources.put(this , donation);
+      this.resAccessing.updatePriority();
 ```
+  4. ThreadState.updatePriority()
+```
+  newEffectivePriority = originalPriority;
+  if (!resources.isEmpty()):
+    for each queue of resource holded by this thread: 
+      LotteryQueue q = queue
+      newEffectivePriority += q.donation
 
-protected class ThreadState is same as that one in priority scheduler.
+  if (newEffectivePriority == priority):
+    return;
+  
+  priority = newEffectivePriority;
+  if (resourceWaitQueue != null)
+      resourceWaitQueue.donatePriority();
+```
 
 ### Question
   1. Should we set the lottery of the transferred process to zero?
