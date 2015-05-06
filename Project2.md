@@ -631,3 +631,9 @@ suggested solution.
   3. In above case, with priority donation there should not be live lock at all.
   4. Stress test: creating 10000 processes, with donation in chain, causing total lottery count to n^2.
   5. Accuracy test: create 10000 process half with priority 2 and half with priority 1, each only increment a counter on disk (causing block); calculate statistics after some time, check average and variance of wake-up count of two classes.
+  
+## Test Result:
+	1. The system is indeed bullet-proof to strange user space behavior.
+	2. The file system worked as intended.
+	3. The exec()/join() worked as intended.
+	4. Due to the system's strict requirement over the alignment of argc and argv, some test cases failed to launch and was killed.
