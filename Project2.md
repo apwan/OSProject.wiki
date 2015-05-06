@@ -580,10 +580,10 @@ suggested solution.
 
 #### Modified Method
 
-  1. Change all method using PriorityQueue to LotteryQueue
+  Change all method using PriorityQueue to LotteryQueue
 
 
-  2. LotteryQueue.pickNextThread()
+  LotteryQueue.pickNextThread()
 ```
   lotterySum = 0
   for all threads in waitQueue:
@@ -600,7 +600,7 @@ suggested solution.
   return thread;
 ```
 
-  3. LotteryQueue.donatePriority()
+  LotteryQueue.donatePriority()
 ```
   newDonation = 0;
             
@@ -616,7 +616,7 @@ suggested solution.
       this.resAccessing.resources.put(this , donation);
       this.resAccessing.updatePriority();
 ```
-  4. ThreadState.updatePriority()
+  ThreadState.updatePriority()
 ```
   newEffectivePriority = originalPriority;
   if (!resources.isEmpty()):
