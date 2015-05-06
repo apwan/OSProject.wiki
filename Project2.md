@@ -442,7 +442,6 @@ with:
 UThread thread = new UThread(this).setName(name)
 threadPool.insert((KThread)thread)
 taskPool.insert(pid, this)
-childrenPool.insert(pid)
 thread.fork()
 ```
 The above part of modification will also be used when implementng fork().
@@ -490,7 +489,7 @@ To handle exec syscall, we
   1. Create a new process of the correct class and set its parent to be the current process;
   2. Read the file name and arguments from memory via translation, if it fails, return -1;
   3. Call UserProcess.execute to get it running and registered, if it fails, return -1;
-  4. If succeeded, return the pid of the new process;
+  4. If succeeded, insert the new pid into childrenPool of current process and return it.
 ```
 private int handleExec(int fileAddr, int argc, int argv):
 
@@ -505,6 +504,7 @@ private int handleExec(int fileAddr, int argc, int argv):
   bool flag = (int)(newProcess.execute(name, args))
 
   if flag:
+	childrenPool.insert(newProcess.pid)
     return newProcess.pid
   else:
     return -1
