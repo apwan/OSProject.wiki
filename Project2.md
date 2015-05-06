@@ -2,7 +2,7 @@
 <h1> Design Doc for Project 2 </h1>
 <p> Instructed by <i>Xu Wei</i> </p>
 <p> Chen Xiaoqi, Ku Lok Sun, Wu Yijie, Zhang Hanrui </p>
-<p> Due on April 22, 2015 </p>
+<p> Due on May 6, 2015 </p>
 </div>
 
 
@@ -12,17 +12,19 @@
 creat, open, read, write, close, and unlink, documented in syscall.h.
 
 ### Requirement
-  	1. We need to check the users' argument passed to kernel
-		2. the users' argument passed to kernel should be legitimate
-		3. Only root can invoke halt()
-	  4. Returns values defined in test/syscall.h
-		5. Return -1 on error
-	  6. If there's exception, the user process should be terminated cleanly
-	  7. Use UserProcess.readVirtualMemory and UserProcess.writeVirtualMemory; string arguments are null-terminated and shorter than 256 bytes
-	  8. Support 16 fd
-		9. Allow closing stdin/stdout
-		10. Return error if  ThreadedKernel.fileSystem.open() failed
-		11. fd can be reused; sane fd# for different process may mean different file
+  1. We need to check the users' argument passed to kernel
+
+		  1. the users' argument passed to kernel should be legitimate
+		  2. Only root can invoke halt()
+	    3. Returns values defined in test/syscall.h
+		  4. Return -1 on error
+  2. If there's exception, the user process should be terminated cleanly
+	    1. Use UserProcess.readVirtualMemory and UserProcess.writeVirtualMemory; 
+      string arguments are null-terminated and shorter than 256 bytes
+	    2. Support 16 fd
+		  3. Allow closing stdin/stdout
+		  4. Return error if  ThreadedKernel.fileSystem.open() failed
+		  5. fd can be reused; sane fd# for different process may mean different file
 
 ### Solution
 
@@ -233,13 +235,6 @@ handleUnlink(a0) in UserProcess.java
   9. Unlink the file while another process opened and is reading the file.
 
 
-### Questions
-  1. Do processes share the same stdin and stdout with parent?
-  2. Can different user process share the same file object in User Kernel?
-  3. Is unlink blocking call?
-  4. If process A opened file F and then fork(). B is the children.
-    Does B share the same file object of F? Will there be two file object of F?
-
 
 ## TASK II: Multiprogramming
 
@@ -369,9 +364,6 @@ Multiple user processes.
 
       ```
 
-### Questions:
-  1. Are we allowed to disable interrupt? Or just allowed to use semaphore/condition variables?
-  2. It seems no need to synchronize when release pages since no other process can access that page. Is that right?
 
 ### Test Case:
   1. Stress test the paging system: A=B={a_ij=i+j}, calculate C=A*B, A,B,C in M_N*N, N=20.
@@ -632,12 +624,10 @@ suggested solution.
       resourceWaitQueue.donatePriority();
 ```
 
-### Question
-  1. Should we set the lottery of the transferred process to zero?
 
 ### Test Case
-	1. Priority Inversion
-	2. Big slow low-priority process blocking the resource needed by bursty, higher priority process, causing live lock. The system should eventually give more time slice to slow process.
-	3. In above case, with priority donation there should not be live lock at all.
-	4. Stress test: creating 10000 processes, with donation in chain, causing total lottery count to n^2.
-	5. Accuracy test: create 10000 process half with priority 2 and half with priority 1, each only increment a counter on disk (causing block); calculate statistics after some time, check average and variance of wake-up count of two classes.
+  1. Priority Inversion
+  2. Big slow low-priority process blocking the resource needed by bursty, higher priority process, causing live lock. The system should eventually give more time slice to slow process.
+  3. In above case, with priority donation there should not be live lock at all.
+  4. Stress test: creating 10000 processes, with donation in chain, causing total lottery count to n^2.
+  5. Accuracy test: create 10000 process half with priority 2 and half with priority 1, each only increment a counter on disk (causing block); calculate statistics after some time, check average and variance of wake-up count of two classes.
