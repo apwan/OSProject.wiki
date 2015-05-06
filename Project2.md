@@ -406,20 +406,22 @@ We mainly modify UserProcess.java. Following modifications are all done in class
 Add variables in UserProcess.
   1. taskCounter: A counter of total number of process ever runned;
   2. taskPool: A hash table that maps process id of each existing task to its UserProcess object;
-  3. id: Obviously, the process id;
+  3. pid: Obviously, the process id;
   4. parent: Parent process, null if no parent;
   5. childrenPool: Stores id's of children of the process;
   6. threadPool: Stores threads within the process;
   7. joiningPool: Stores threads waiting for current process to join, maps statusAddr to the thread joining to.
+  8. exitStatus: Stores return values of exited processes.
 ```
 public static int taskCounter
 public static map<int, UserProcess> taskPool
 
-private int id
+private int pid
 private UserProcess parent
 private set<int> childrenPool
 private set<KThread> threadPool
 private map<int, KThread> joiningPool
+private map<int, int> exitStatus
 ```
 In public UserProcess(), add:
 ```
@@ -439,6 +441,8 @@ with:
 ```
 UThread thread = new UThread(this).setName(name)
 threadPool.insert((KThread)thread)
+taskPool.insert(pid, this)
+childrenPool.insert(pid)
 thread.fork()
 ```
 The above part of modification will also be used when implementng fork().
@@ -451,76 +455,85 @@ void public setParent(UserProcess process):
   parent = process
 ```
 To handle exit syscall, we
-  1. Wake up all the threads waiting for the exiting process;
-  2. Finish all its threads;
+  1. Put the return value of current process into exitSTatus;
+  2. Wake up all the threads waiting for the exiting process;
+  2. Put the return value of current process into the correct address given by the process joins it;
   3. Free all its resources, including opened files;
-  4. Remove its id from its parent's children pool and the global task pool;
+  4. Remove its id from its parent's children pool, if it has a parent, and the global task pool;
   5. Shut the machine down if it is the last process running.
+  6. Kill the current thread, which belongs to the exiting process.
 ```
-private int handleExit(int status):
+private void handleExit(int status):
+
+  exitStatus.insert(pid, status)
 
   for (addr, thread) in joiningPool:
-    writeInt(addr, status)
+    writePhysicalMemory(addr, status)
     thread.ready()
-
-  for thread in threadPool:
-    thread.finish()
 
   unloadSections()
   # Close all file
   for i in 0..15:
     handleClose(i)
 
-  parent.childrenPool.remove(id)
+  if parent != null:
+    parent.childrenPool.remove(id)
   taskPool.remove(id)
 
   if taskPool.size() == 0:
     Kernel.kernel.terminate()
 
-  return 0
+  KThread.finish()
+
 ```
 To handle exec syscall, we
   1. Create a new process of the correct class and set its parent to be the current process;
-  2. Read the file name and arguments from memory via translation;
-  3. Call UserProcess.execute to get it running
-  4. If succeeded, insert the id of the new process to the children pool of current process;
-  5. Otherwise return -1 indicating an error.
+  2. Read the file name and arguments from memory via translation, if it fails, return -1;
+  3. Call UserProcess.execute to get it running and registered, if it fails, return -1;
+  4. If succeeded, return the pid of the new process;
 ```
 private int handleExec(int fileAddr, int argc, int argv):
 
   newProcess = newUserProcess()
   newProcess.setParent(this)
 
-  String name = readString(fileAddr)
-  String[] args = readParameters(argc, argv)
+  String name = readVirtualMemoryString(fileAddr)
+  String[] args = readVirtualMemoryParameters(argc, argv)
 
-  int flag = (int)(newProcess.execute(name, args))
+  if reading fails, return -1
+
+  bool flag = (int)(newProcess.execute(name, args))
 
   if flag:
-    childrenPool.insert(newProcess.id)
-    return 0
+    return newProcess.pid
   else:
     return -1
 ```
 To handle join syscall, we
   1. Get the current thread;
   2. If the process to join is not a child of current process, declare an illegal syscall, kill current process and return -1;
-  3. Otherwise, get the process to join, insert the address to place return value and current thread to joining pool of the process to join;
+  3. Otherwise, get the process to join, calculate and insert the physical address to place return value and current thread to joining pool of the process to join;
   4. Sleep current thread.
 ```
 private int handleJoin(int id, int statusAddr):
 
   thread = KThread.currentThread
 
-  if id not in childrenPool:
-    handleExit(1)
+  if id not in childrenPool or id not in taskPool:
     return -1
 
   UserProcess joining = taskPool[id]
-  joining.joiningPool.insert((statusAddr, thread))
+  pAddr = getPhysicalAddr(statusAddr)
+
+  if getting address fails, return -1
+
+  joining.joiningPool.insert((pAddr, thread))
   thread.sleep()
 
-  return 0
+  if the joining thread ends normally:
+  	return 1
+  else:
+  	return 0
 ```
 
 ### Test Case
