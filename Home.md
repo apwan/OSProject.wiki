@@ -17,7 +17,12 @@ Welcome to the OSProject wiki!
 * Nachos code:
     1. The interface `FileSystem` is implemented in `nachos.machine.StubFileSystem`.
 
+## Notes on Project 3
+
+
 ## Links
 * [Project 1 initial design] (https://github.com/apwan06/OSProject/blob/master/submit/proj1-initial-design.pdf)
-* [Project 1 final design](https://github.com/apwan06/OSProject/wiki/Project1)
-* [Project 2 design] (https://github.com/apwan06/OSProject/wiki/Project2)
+* [Project 1 final design] (https://github.com/apwan06/OSProject/wiki/Project1)
+* [Project 2 initial design] (https://github.com/apwan06/OSProject/blob/master/submit/proj2-initial-design.pdf)
+* [Project 2 final design] (https://github.com/apwan06/OSProject/wiki/Project2)
+* [Project 3 design] (https://github.com/apwan06/OSProject/wiki/Project3)
