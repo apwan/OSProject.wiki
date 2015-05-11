@@ -3,6 +3,8 @@
 Single-Server In-Memory Key-Value Server
 (no need to submit design doc)
 
+The system has an in-sync stage where both servers are in sync; note that the backup server always enters the in-sync stage earlier than primary server.
+
 ## Primary Server Design
 Primary server has four possible stages:
 1. Cold start
@@ -14,10 +16,10 @@ Primary server has four possible stages:
 Upon a cold start, the primary server check for the existence of backup server; if none exist, the primary server immediately jump to the In Sync state by creating a brand new secondary server directly in the In Sync state. If there exists a backup server already, then enter the warm start stage and let backup enter bootstrapping stage.
 
 ###Bootstrapping Secondary
-This stage will try to start a backup server, and then transfer all data to the backup; if acknowledged, the server enters in sync; if any failure happens, the primary server stays in this stage, kills the secondary server, and start over.
+This stage will try to start a backup server, and then transfer all data to the backup; if the backup server properly acknowledged, the server enters in sync; if any failure happens, the primary server stays in this stage, kills the secondary server, and start over.
 
 ###Warm Start
-The primary server will fetch all data from secondary server; after success (a mutual acknowledgement and integrity check), the server enters in sync after secondary server is in sync stage.
+The primary server will fetch all data from secondary server; after success (a mutual acknowledgement and integrity check), the server enters in sync after secondary server is in sync stage; if failed, start over.
 
 ###In Sync
 The server response to all read requests naturally; upon receiving a write request:
@@ -33,7 +35,23 @@ Backup server has four possible stages:
 3. Warm Start
 4. In Sync
 
-###
+Note that the backup server can decide its initial state by parameters; by default, we enter cold start.
 
+###Cold Start
+Upon a cold start, the backup server check the existence of a primary server. If so, enters warm start stage; otherwise try to launch a primary server and kills itself. (Only primary server can jump-start a fresh in-sync stage directly.)
+
+###Bootstrapping Primary
+The backup server listen to primary; if the primary server comes, the backup server will reply with a copy of current database.
+
+The backup server can compute an integrity hash function (checksum) for the database; if the primary has successfully fetched the data and replied with the correct checksum, then the secondary acknowledge and enters in sync; otherwise reply with failure and let the primary start over.
+
+###Warm Start
+The backup server will listen to primary server for incoming data, and then recover a copy of database. After finished, the primary should send a checksum, and the secondary will acknowledge (and enters in sync) if the checksum is matched. If not matched, the secondary will reply failure and then suicide (or wait to be killed).
+
+
+###In Sync
+The backup server listens to primary server for updates, saves them to local database and replies acknowledgement.
+
+The backup server periodically checks the existence of primary server; if primary is offline for some reason, the backup can kick itself to bootstraping stage.
 
 ## Testing
