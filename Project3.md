@@ -53,6 +53,8 @@ The backup server listen to primary; if the primary server comes, the backup ser
 
 The backup server can compute an integrity hash function (checksum) for the database; if the primary has successfully fetched the data and replied with the correct checksum, then the secondary acknowledge and enters in sync; otherwise reply with failure and let the primary start over.
 
+To comply with the project requirement, the backup server will not attempt to launch the primary server, and will just wait patiently.
+
 ###Warm Start
 The backup server will listen to primary server for incoming data, and then recover a copy of database. After finished, the primary should send a checksum, and the secondary will acknowledge (and enters in sync) if the checksum is matched. If not matched, the secondary will reply failure and then suicide (or wait to be killed).
 
