@@ -15,11 +15,17 @@ Primary server has four possible stages:
 ###Cold Start
 Upon a cold start, the primary server check for the existence of backup server; if none exist, the primary server immediately jump to the In Sync state by creating a brand new secondary server directly in the In Sync state. If there exists a backup server already, then enter the warm start stage and let backup enter bootstrapping stage.
 
+During this stage, the server refuses all query.
+
 ###Bootstrapping Secondary
 This stage will try to start a backup server, and then transfer all data to the backup; if the backup server properly acknowledged, the server enters in sync; if any failure happens, the primary server stays in this stage, kills the secondary server, and start over.
 
+During this stage, the server only respond to read-only queries and rejects all write query.
+
 ###Warm Start
 The primary server will fetch all data from secondary server; after success (a mutual acknowledgement and integrity check), the server enters in sync after secondary server is in sync stage; if failed, start over.
+
+During this stage, the server rejects all write query, all not-yet existent read queries, and use the partially-complete database to response to some read queries (with confidence that the response is correct).
 
 ###In Sync
 The server response to all read requests naturally; upon receiving a write request:
@@ -27,6 +33,8 @@ The server response to all read requests naturally; upon receiving a write reque
 2. Send the update to secondary server, and wait for acknowledgement;
 3. Respond success after backup server response;
 4. If backup server fails or timed out, then rewind this update, response with failure, try to kill the backup and then enters Bootstrapping Secondary stage.
+
+During this stage, the server accepts all queries regularly.
 
 ## Backup Server Design
 Backup server has four possible stages:
