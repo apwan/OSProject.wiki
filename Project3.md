@@ -65,6 +65,10 @@ The backup server will listen to primary server for incoming data, and then reco
 ###In Sync
 The backup server listens to primary server for updates, saves them to local database and replies acknowledgement.
 
-The backup server periodically checks the existence of primary server; if primary is offline for some reason, the backup can kick itself to bootstraping stage.
+The backup server periodically checks the existence of primary server; if primary is offline for some reason, the backup can kick itself to bootstrapping stage.
 
 ## Testing
+
+## Acknowledgement
+Go JSON library
+github streamrail/concurrent-map
