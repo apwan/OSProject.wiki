@@ -5,7 +5,9 @@ Single-Server In-Memory Key-Value Server
 
 The system has an in-sync stage where both servers are in sync; note that the backup server always enters the in-sync stage earlier than primary server.
 
-## Primary Server Design
+All key/values are stored in memory using a concurrent data structure smiliar to `map[string]string` , with automatic read/write locking.
+
+## Primary Server Concurrency Design
 Primary server has four possible stages:
 1. Cold start
 2. Bootstrapping Secondary
@@ -40,7 +42,7 @@ The server response to all read requests naturally; upon receiving a write reque
 
 During this stage, the server accepts all queries regularly.
 
-## Backup Server Design
+## Backup Server Concurrency Design
 Backup server has four possible stages:
 1. Cold start
 2. Bootstrapping Primary
@@ -66,6 +68,16 @@ The backup server will listen to primary server for incoming data, and then reco
 The backup server listens to primary server for updates, saves them to local database and replies acknowledgement.
 
 The backup server periodically checks the existence of primary server; if primary is offline for some reason, the backup can kick itself to bootstrapping stage.
+
+## Primary Server KV Design
+(talk to backup... timeout)
+
+## Backup Server KV Design
+(only receive upsert commands; ignore key already exist or not)
+
+## Data Sctucture Implementation
+### Sharded version
+### Hashset version
 
 ## Testing
 
