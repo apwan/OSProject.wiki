@@ -21,8 +21,8 @@ Welcome to the OSProject wiki!
 
 
 ## Links
-* [Project 1 initial design] (https://github.com/apwan06/OSProject/blob/master/submit/proj1-initial-design.pdf)
-* [Project 1 final design] (https://github.com/apwan06/OSProject/wiki/Project1)
-* [Project 2 initial design] (https://github.com/apwan06/OSProject/blob/master/submit/proj2-initial-design.pdf)
-* [Project 2 final design] (https://github.com/apwan06/OSProject/wiki/Project2)
-* [Project 3 design] (https://github.com/apwan06/OSProject/wiki/Project3)
+* [Project 1 initial design](https://github.com/apwan06/OSProject/blob/master/submit/proj1-initial-design.pdf)
+* [Project 1 final design](https://github.com/apwan06/OSProject/wiki/Project1)
+* [Project 2 initial design](https://github.com/apwan06/OSProject/blob/master/submit/proj2-initial-design.pdf)
+* [Project 2 final design](https://github.com/apwan06/OSProject/wiki/Project2)
+* [Project 3 design](https://github.com/apwan06/OSProject/wiki/Project3)
